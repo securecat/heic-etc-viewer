@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.36.0] - 2026-11-30
+
+### Added
+
+- Pressing "Delete saved thumbnails" in the Settings tab now opens a confirmation dialog over the Settings dialog, showing how many thumbnails will be deleted and how much space they use. The thumbnails are deleted only when "Delete" is pressed. When none are saved, a message says so instead of opening the dialog
+
+### Changed
+
+- When deleting saved thumbnails in the Settings tab fails, or there is nothing to delete, the message is now shown in the error color. Previously, it was shown in the same color as other text
+
 ## [3.35.1] - 2026-11-29
 
 ### Changed
@@ -845,6 +855,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.36.0] - 2026-11-30
+
+### 追加
+
+- 設定タブの「保存したサムネイルを削除」を押すと、設定ダイアログの上に確認ダイアログを開き、削除する件数と容量を表示するように。「削除」を押した時だけ削除する。保存済みのものがない時は、確認ダイアログを開かずに、その旨を表示する
+
+### 変更
+
+- 設定タブでの保存済みサムネイルの削除に失敗した時や、削除するものがなかった時のメッセージを、エラーの色で表示するように。これまでは、ほかの文字と同じ色で表示していた
 
 ## [3.35.1] - 2026-11-29
 

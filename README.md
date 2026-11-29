@@ -88,11 +88,15 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.35.1] - 2026-11-29
+### [3.36.0] - 2026-11-30
+
+#### Added
+
+- Pressing "Delete saved thumbnails" in the Settings tab now opens a confirmation dialog over the Settings dialog, showing how many thumbnails will be deleted and how much space they use. The thumbnails are deleted only when "Delete" is pressed. When none are saved, a message says so instead of opening the dialog
 
 #### Changed
 
-- Deleting the saved thumbnails of the gallery shown is now the "Delete thumbnails of this gallery" button, next to "Delete saved thumbnails" under "Auto-save thumbnails" in the Settings tab. The result is shown below the buttons, and "Saved now" is updated. Previously, it was "Delete saved gallery thumbnails" under "All" in the convert menu at the top
+- When deleting saved thumbnails in the Settings tab fails, or there is nothing to delete, the message is now shown in the error color. Previously, it was shown in the same color as other text
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -188,11 +192,15 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.35.1] - 2026-11-29
+### [3.36.0] - 2026-11-30
+
+#### 追加
+
+- 設定タブの「保存したサムネイルを削除」を押すと、設定ダイアログの上に確認ダイアログを開き、削除する件数と容量を表示するように。「削除」を押した時だけ削除する。保存済みのものがない時は、確認ダイアログを開かずに、その旨を表示する
 
 #### 変更
 
-- ギャラリーに表示中のファイルの保存済みサムネイルの削除を、設定タブの「サムネイルの自動保存」の「保存したサムネイルを削除」の隣の、「このギャラリーのサムネイルを削除」ボタンで行うように。結果はボタンの下に表示し、「現在の保存数」も更新する。これまでは、上部の変換メニューの「すべて」の「ギャラリーの保存済みサムネイルを削除」で行っていた
+- 設定タブでの保存済みサムネイルの削除に失敗した時や、削除するものがなかった時のメッセージを、エラーの色で表示するように。これまでは、ほかの文字と同じ色で表示していた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
