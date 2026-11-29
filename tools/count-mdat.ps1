@@ -1,12 +1,13 @@
-# Print the number of top-level "mdat" boxes in an MP4 file (used by remux-slow-mp4.bat).
+# Print the number of top-level "mdat" boxes in an MP4 file as "MDAT=<number>" (used by remux-slow-mp4.bat).
 # Normal MP4 files have one. Some have thousands, which browsers are slow to open.
-# Prints -1 when the file cannot be read as MP4.
+# Prints "MDAT=-1" when the file cannot be read.
+# The "MDAT=" prefix lets the bat tell the result apart from anything else PowerShell may print.
 param([Parameter(Mandatory = $true)][string]$Path)
 
 try {
   $fs = [System.IO.File]::OpenRead($Path)
 } catch {
-  Write-Output -1
+  Write-Output 'MDAT=-1'
   exit
 }
 try {
@@ -31,7 +32,7 @@ try {
     if ($type -eq 'mdat') { $count++ }
     $off += $size
   }
-  Write-Output $count
+  Write-Output "MDAT=$count"
 } finally {
   $fs.Dispose()
 }

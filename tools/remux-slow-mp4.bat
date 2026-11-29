@@ -32,8 +32,13 @@ goto :eof
 set "name=%~n1"
 if /i "%name:~-6%"=="-remux" goto :eof
 if exist "%~dpn1-remux.mp4" goto :done
-set "boxes=0"
-for /f %%n in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%here%count-mdat.ps1" "%~1"') do set "boxes=%%n"
+rem Only the "MDAT=<number>" line counts; anything else (such as an error) leaves boxes empty
+set "boxes="
+for /f "tokens=1,2 delims==" %%a in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%here%count-mdat.ps1" "%~1"') do (
+  if "%%a"=="MDAT" set "boxes=%%b"
+)
+if not defined boxes goto :unknown
+if %boxes% LSS 0 goto :unknown
 if %boxes% LSS 10 goto :skip
 echo Remux [%boxes% mdat boxes]: %~1
 ffmpeg -hide_banner -loglevel error -stats -i "%~1" -map 0 -c copy -movflags +faststart "%~dpn1-remux.mp4"
@@ -46,6 +51,11 @@ goto :eof
 
 :done
 echo Skip [already remuxed]: %~nx1
+goto :eof
+
+:unknown
+echo Skip [could not check]: %~1
+echo   count-mdat.ps1: %here%count-mdat.ps1
 goto :eof
 
 :failed
