@@ -3297,6 +3297,36 @@ async function thumbPersistGet(pkey) {
   }
 }
 
+// thumbPersistGet を、まとめて1回のトランザクションで行う。pkey → 保存してあったもの、の Map を返す
+async function thumbPersistGetMany(pkeys) {
+  const found = new Map();
+  try {
+    const db = await openThumbDb();
+    if (!db) return found;
+    const tx = db.transaction(['thumbs', 'meta'], 'readonly');
+    const thumbs = tx.objectStore('thumbs');
+    const metas = tx.objectStore('meta');
+    const results = await Promise.all(pkeys.map(pkey => Promise.all([
+      idbRequest(thumbs.get(pkey)),
+      idbRequest(metas.get(pkey)),
+    ])));
+    const touch = [];
+    results.forEach(([rec, meta], n) => {
+      if (!rec) return;
+      found.set(pkeys[n], rec);
+      // 保存が無効の間は、使った日時も書き込まない（保存場所は読むだけにする）
+      if (thumbPersistEnabled && (!meta || Date.now() - meta.used > THUMB_TOUCH_INTERVAL_MS)) {
+        touch.push({ k: pkeys[n], used: Date.now(), bytes: rec.blob ? rec.blob.size : 0 });
+      }
+    });
+    if (touch.length) {
+      const w = db.transaction('meta', 'readwrite').objectStore('meta');
+      touch.forEach(m => w.put(m));
+    }
+  } catch (e) { /* 見つかった分だけ返す。残りは順番待ちの列で作る */ }
+  return found;
+}
+
 let thumbPruneTimer = null;
 // できあがったサムネイルを受け取る。手動保存に備えて覚えておき、自動保存が有効
 // （または手動保存を押したフォルダを表示中）なら、すぐに書き込む。
@@ -4767,7 +4797,7 @@ function renderTileGallery(generation) {
   if (containerWidth <= 0) return;
 
   const rows = computeJustifiedRows(filteredFiles, containerWidth, targetHeight, gap);
-  const tasks = [];
+  const jobs = [];
 
   rows.forEach(({ items, rowHeight }) => {
     const rowEl = document.createElement('div');
@@ -4814,13 +4844,13 @@ function renderTileGallery(generation) {
       if (zipSelectMode) addZipCheckbox(item);
       rowEl.appendChild(item);
 
-      tasks.push(() => loadThumb(entry, item, loading, generation));
+      jobs.push({ entry, item, loading });
     });
 
     gallery.appendChild(rowEl);
   });
 
-  runThumbQueue(tasks, generation);
+  startThumbLoads(jobs, generation);
 }
 
 // サムネイルサイズスライダーが中間以上かどうかで、拡張子バッジの文字サイズを切り替える
@@ -4897,7 +4927,7 @@ function renderGallery({ preserveScroll = false } = {}) {
 
   gallery.classList.remove('layout-tile');
   gallery.style.setProperty('--thumb-size', sizeSlider.value + 'px');
-  const tasks = [];
+  const jobs = [];
   filteredFiles.forEach((entry, i) => {
     const name = entry.name||'';
     const item = document.createElement('div');
@@ -4937,24 +4967,76 @@ function renderGallery({ preserveScroll = false } = {}) {
     if (zipSelectMode) addZipCheckbox(item);
     gallery.appendChild(item);
 
-    tasks.push(() => loadThumb(entry, item, loading, myGeneration));
+    jobs.push({ entry, item, loading });
   });
   galleryWrap.scrollTop = savedScrollTop;
-  runThumbQueue(tasks, myGeneration);
+  startThumbLoads(jobs, myGeneration);
 }
 
-async function loadThumb(entry, item, loading, generation) {
+// サムネイルの読み込みを始める。jobs は表示順の { entry, item, loading }。
+// 作るのに時間がかかるものは runThumbQueue で同時4件ずつ順に処理し、
+// メモリやブラウザに保存済みのものは restoreThumbsInBulk がまとめて取り出して先に表示する。
+// 同じファイルを二重に処理しないよう、先に手を付けた側が claimed に入れて担当する
+function startThumbLoads(jobs, generation) {
+  const claimed = new Set();
+  const tasks = jobs.map(job => () => {
+    if (claimed.has(job.entry)) return;
+    claimed.add(job.entry);
+    return loadThumb(job.entry, job.item, job.loading, generation);
+  });
+  restoreThumbsInBulk(jobs, claimed, generation);
+  runThumbQueue(tasks, generation);
+}
+
+// 保存済みのサムネイルを、数百件ずつまとめて取り出して表示する。
+// 1件ずつ順番待ちの列に並ばせると、数千件のフォルダでは保存済みでも全部そろうまで時間がかかるため
+const THUMB_RESTORE_CHUNK = 200;
+async function restoreThumbsInBulk(jobs, claimed, generation) {
+  for (let i = 0; i < jobs.length; i += THUMB_RESTORE_CHUNK) {
+    if (generation !== galleryGeneration) return;
+    const chunk = jobs.slice(i, i + THUMB_RESTORE_CHUNK).filter(job => !claimed.has(job.entry));
+    if (!chunk.length) continue;
+    // 同じファイルかどうかはサイズと更新日時で見分けるため、ファイルの情報は1件ずつ取り出す必要がある
+    const files = await Promise.all(chunk.map(job => resolveFile(job.entry).catch(() => null)));
+    if (generation !== galleryGeneration) return;
+    const lookups = [];
+    chunk.forEach((job, n) => {
+      const file = files[n];
+      if (!file || claimed.has(job.entry)) return;
+      const key = cacheKey(file);
+      if (thumbCache.has(key)) { // このセッションで作ったもの（メモリにある）
+        claimed.add(job.entry);
+        loadThumb(job.entry, job.item, job.loading, generation, file);
+        return;
+      }
+      const pkey = thumbPersistKey(job.entry, file);
+      if (pkey) lookups.push({ job, file, key, pkey });
+    });
+    if (!lookups.length) continue;
+    const recs = await thumbPersistGetMany(lookups.map(l => l.pkey));
+    if (generation !== galleryGeneration) return;
+    for (const { job, file, key, pkey } of lookups) {
+      const rec = recs.get(pkey);
+      if (!rec || !rec.blob || claimed.has(job.entry)) continue; // 保存されていないものは、順番待ちの列で作る
+      claimed.add(job.entry);
+      if (!thumbCache.has(key)) restorePersistedThumb(key, rec, job.entry, job.item, file.name);
+      loadThumb(job.entry, job.item, job.loading, generation, file);
+    }
+  }
+}
+
+async function loadThumb(entry, item, loading, generation, resolvedFile) {
   try {
-    await loadThumbBody(entry, item, loading, generation);
+    await loadThumbBody(entry, item, loading, generation, resolvedFile);
   } finally {
     if (generation === galleryGeneration) thumbLoadsPending.delete(entry);
   }
 }
 
-async function loadThumbBody(entry, item, loading, generation) {
+async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
   if (generation !== galleryGeneration) return; // 開始前に世代が古くなっていたら何もしない
   try {
-    const file = await resolveFile(entry);
+    const file = resolvedFile || await resolveFile(entry);
     if (generation !== galleryGeneration) return;
     const key = cacheKey(file);
     const pkey = thumbPersistKey(entry, file);
