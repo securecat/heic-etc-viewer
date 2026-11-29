@@ -88,16 +88,15 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.36.1] - 2026-11-30
+### [3.36.2] - 2026-11-30
 
 #### Changed
 
-- The message saying that saved thumbnails were deleted in the Settings tab is now shown in green. Previously, it was shown in the same color as other text
-- The message saying that gallery thumbnails were saved from the convert menu is now shown in green. When some thumbnails could not be saved, the whole message is shown in the error color. Previously, it was always shown in the error color
+- Text buttons, such as the buttons in the Settings dialog, now turn a lighter gray when the pointer is over them, the same gray as the other gray buttons. Previously, the color barely changed
 
-#### Fixed
+#### Removed
 
-- When deleting saved thumbnails in the Settings tab fails, or there is nothing to delete, the message is now shown in the error color. Previously, it was shown in the same color as other text
+- The empty captions track of the lightbox video. It had no captions
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -193,16 +192,15 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.36.1] - 2026-11-30
+### [3.36.2] - 2026-11-30
 
 #### 変更
 
-- 設定タブで保存済みサムネイルを削除できた時のメッセージを、緑で表示するように。これまでは、ほかの文字と同じ色で表示していた
-- 変換メニューでギャラリーのサムネイルを保存できた時のメッセージを、緑で表示するように。保存できなかったものがある時は、メッセージ全体をエラーの色で表示する。これまでは、常にエラーの色で表示していた
+- 設定ダイアログのボタンなど、文字のボタンにポインターを乗せた時、ほかの灰色のボタンと同じ明るい灰色になるように。これまでは、色がほとんど変わらなかった
 
-#### 修正
+#### 削除
 
-- 設定タブでの保存済みサムネイルの削除に失敗した時や、削除するものがなかった時のメッセージを、エラーの色で表示するように。これまでは、ほかの文字と同じ色で表示していた
+- ライトボックスの動画の、中身のない字幕トラック。字幕は入っていなかった
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

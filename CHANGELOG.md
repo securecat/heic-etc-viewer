@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.36.2] - 2026-11-30
+
+### Changed
+
+- Text buttons, such as the buttons in the Settings dialog, now turn a lighter gray when the pointer is over them, the same gray as the other gray buttons. Previously, the color barely changed
+
+### Removed
+
+- The empty captions track of the lightbox video. It had no captions
+
 ## [3.36.1] - 2026-11-30
 
 ### Changed
@@ -866,6 +876,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.36.2] - 2026-11-30
+
+### 変更
+
+- 設定ダイアログのボタンなど、文字のボタンにポインターを乗せた時、ほかの灰色のボタンと同じ明るい灰色になるように。これまでは、色がほとんど変わらなかった
+
+### 削除
+
+- ライトボックスの動画の、中身のない字幕トラック。字幕は入っていなかった
 
 ## [3.36.1] - 2026-11-30
 
