@@ -994,6 +994,11 @@ input[type="range"]::-webkit-slider-thumb {
   margin: 0 0 8px;
 }
 .settings-select { font-size: 16px; }
+.thumb-store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .thumb-store-limit {
   display: flex;
   flex-wrap: wrap;
@@ -1252,7 +1257,7 @@ input[type="range"]::-webkit-slider-thumb {
     </fieldset>
     <fieldset class="settings-fieldset">
       <legend data-i18n="tc.legend">Auto-save thumbnails</legend>
-      <p class="settings-note" data-i18n="tc.desc">Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away. To delete only the thumbnails of the folder shown, choose "All" and then "Delete saved gallery thumbnails" in the convert menu, and press the download button.</p>
+      <p class="settings-note" data-i18n="tc.desc">Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away. "Delete thumbnails of this gallery" deletes only those of the files shown in the gallery (the thumbnails on screen stay until the folder is opened again).</p>
       <label><input type="radio" name="thumbPersist" value="on"> <span data-i18n="tc.on">Enabled</span></label>
       <label><input type="radio" name="thumbPersist" value="off"> <span data-i18n="tc.off">Disabled</span></label>
       <div class="thumb-store-limit">
@@ -1265,7 +1270,10 @@ input[type="range"]::-webkit-slider-thumb {
         </select>
       </div>
       <p class="settings-note thumb-store-usage" id="thumbStoreUsage"></p>
-      <button class="btn" type="button" id="thumbStoreClear" data-i18n="tc.clear">Delete saved thumbnails</button>
+      <div class="thumb-store-actions">
+        <button class="btn" type="button" id="thumbStoreClear" data-i18n="tc.clear">Delete saved thumbnails</button>
+        <button class="btn" type="button" id="thumbStoreClearGallery" data-i18n="tc.clearGallery">Delete thumbnails of this gallery</button>
+      </div>
       <p class="settings-note thumb-store-status" id="thumbStoreStatus" role="status"></p>
     </fieldset>
   </div>
@@ -1617,7 +1625,7 @@ const I18N = {
     'sc.on': 'Enabled',
     'sc.off': 'Disabled',
     'tc.legend': 'Auto-save thumbnails',
-    'tc.desc': 'Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away. To delete only the thumbnails of the folder shown, choose "All" and then "Delete saved gallery thumbnails" in the convert menu, and press the download button.',
+    'tc.desc': 'Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away. "Delete thumbnails of this gallery" deletes only those of the files shown in the gallery (the thumbnails on screen stay until the folder is opened again).',
     'tc.limit': 'Storage limit',
     'tc.on': 'Enabled',
     'tc.off': 'Disabled',
@@ -1627,6 +1635,9 @@ const I18N = {
     'tc.clear': 'Delete saved thumbnails',
     'tc.cleared': 'Deleted all saved thumbnails.',
     'tc.clearFailed': 'Could not delete the saved thumbnails.',
+    'tc.clearGallery': 'Delete thumbnails of this gallery',
+    'tc.galleryCleared': 'Deleted the saved thumbnails of this gallery: {n}.',
+    'tc.galleryNone': 'This gallery has no saved thumbnails.',
     'g.formats.h': 'Supported file formats (view)',
     'g.formats.p': 'HEIC/HEIF, JPEG, JFIF, PNG, WebP, GIF, AVIF, SVG, BMP, TIFF, MP4, WebM, MOV, M4V, WMV, AVI, MKV, PDF, and ICO',
     'g.wmv.h': 'About WMV',
@@ -1704,9 +1715,6 @@ const I18N = {
     'ts.failed': 'Could not save: {n}.',
     'ts.pending': 'Still being created: {n} (they will be saved when ready).',
     'ts.none': 'There are no thumbnails to save.',
-    'fmt.deleteThumbs': 'Delete saved gallery thumbnails',
-    'td.deleted': 'Saved thumbnails deleted: {n}.',
-    'td.none': 'There are no saved thumbnails to delete.',
     'fmt.alt': 'Alt text',
     'alt.generateText': '✨Generate',
     'alt.generateLabel': 'Generate alt text',
@@ -1884,7 +1892,7 @@ const I18N = {
     'sc.on': '有効',
     'sc.off': '無効',
     'tc.legend': 'サムネイルの自動保存',
-    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存しておくと、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。有効にすると、表示したサムネイルをすべて自動で保存します。無効の場合は自動では保存しません。残したいフォルダのサムネイルは、上部の変換メニューで「すべて」と「ギャラリーのサムネイルを保存」を選び、ダウンロードボタンを押すと保存できます。無効にしても、保存済みのサムネイルは削除するまで引き続き使います。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。下の「保存する容量の上限」まで保存し、超えた場合は、自動で保存したものも手動で保存したものも区別せず、長く使っていないサムネイルから削除します。上限を下げると、超えた分をすぐに削除します。表示中のフォルダの分だけを削除するには、変換メニューで「すべて」と「ギャラリーの保存済みサムネイルを削除」を選び、ダウンロードボタンを押します。',
+    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存しておくと、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。有効にすると、表示したサムネイルをすべて自動で保存します。無効の場合は自動では保存しません。残したいフォルダのサムネイルは、上部の変換メニューで「すべて」と「ギャラリーのサムネイルを保存」を選び、ダウンロードボタンを押すと保存できます。無効にしても、保存済みのサムネイルは削除するまで引き続き使います。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。下の「保存する容量の上限」まで保存し、超えた場合は、自動で保存したものも手動で保存したものも区別せず、長く使っていないサムネイルから削除します。上限を下げると、超えた分をすぐに削除します。「このギャラリーのサムネイルを削除」は、ギャラリーに表示中のファイルの分だけを削除します（画面のサムネイルは、フォルダを開き直すまでそのまま表示します）。',
     'tc.limit': '保存する容量の上限',
     'tc.on': '有効',
     'tc.off': '無効',
@@ -1894,6 +1902,9 @@ const I18N = {
     'tc.clear': '保存したサムネイルを削除',
     'tc.cleared': '保存したサムネイルをすべて削除しました。',
     'tc.clearFailed': '保存したサムネイルを削除できませんでした。',
+    'tc.clearGallery': 'このギャラリーのサムネイルを削除',
+    'tc.galleryCleared': 'このギャラリーの保存したサムネイルを{n}件削除しました。',
+    'tc.galleryNone': 'このギャラリーに保存したサムネイルはありません。',
     'g.formats.h': '対応ファイル形式(表示)',
     'g.formats.p': 'HEIC/HEIF、JPEG、JFIF、PNG、WebP、GIF、AVIF、SVG、BMP、TIFF、MP4、WebM、MOV、M4V、WMV、AVI、MKV、PDF、ICO',
     'g.wmv.h': 'WMVについて',
@@ -1971,9 +1982,6 @@ const I18N = {
     'ts.failed': '{n}件は保存できませんでした。',
     'ts.pending': '作成中の{n}件は、できあがった時点で保存します。',
     'ts.none': '保存できるサムネイルがありません。',
-    'fmt.deleteThumbs': 'ギャラリーの保存済みサムネイルを削除',
-    'td.deleted': '{n}件の保存済みサムネイルを削除しました。',
-    'td.none': '削除できる保存済みサムネイルがありません。',
     'fmt.alt': '代替テキスト',
     'alt.generateText': '✨生成',
     'alt.generateLabel': '代替テキストを生成',
@@ -3433,7 +3441,7 @@ async function saveGalleryThumbs() {
   return { saved, failed, pending };
 }
 
-// 「ギャラリーの保存済みサムネイルを削除」：表示中（絞り込み後）のファイルの、ブラウザに保存したサムネイルだけを削除する。
+// 設定タブの「このギャラリーのサムネイルを削除」：表示中（絞り込み後）のファイルの、ブラウザに保存したサムネイルだけを削除する。
 // 表示中のサムネイル（メモリにあるもの）はそのまま残す
 async function deleteGalleryThumbs() {
   const db = await openThumbDb();
@@ -3714,6 +3722,16 @@ document.getElementById('thumbStoreClear').addEventListener('click', async () =>
   updateThumbStoreUsage();
 });
 
+document.getElementById('thumbStoreClearGallery').addEventListener('click', async () => {
+  let r = null;
+  try { r = await deleteGalleryThumbs(); } catch (e) { /* 下で失敗を伝える */ }
+  if (!r) thumbStoreStatus.textContent = t('tc.clearFailed');
+  else if (r.unavailable) thumbStoreStatus.textContent = t('tc.unavailable');
+  else if (!r.deleted) thumbStoreStatus.textContent = t('tc.galleryNone');
+  else thumbStoreStatus.textContent = tf('tc.galleryCleared', { n: r.deleted.toLocaleString() });
+  updateThumbStoreUsage();
+});
+
 let hoverPlayTimer = null;
 let hoverPlayToken = 0;    // 非同期処理の途中でホバーが移った場合に、古い処理を捨てるための番号
 let hoverPlayVideo = null; // 再生中の<video>（同時に1つだけ）
@@ -3816,7 +3834,6 @@ const ALL_CONVERT_FORMAT_LIST = [
   { value: 'zip', labelKey: 'fmt.zip' },
   { value: 'alt-json', labelKey: 'fmt.altJson' },
   { value: 'save-thumbs', labelKey: 'fmt.saveThumbs' },
-  { value: 'delete-thumbs', labelKey: 'fmt.deleteThumbs' },
 ];
 const CONVERT_FORMAT_LISTS = {
   image: IMAGE_CONVERT_FORMAT_LIST,
@@ -8102,18 +8119,6 @@ document.getElementById('bulkConvertDownload').addEventListener('click', async (
     if (r.failed) parts.push(tf('ts.failed', { n: r.failed.toLocaleString() }));
     if (r.pending) parts.push(tf('ts.pending', { n: r.pending.toLocaleString() }));
     errEl.textContent = parts.join(lang === 'ja' ? '' : ' '); // 日本語は文末の「。」で区切れるので空白を入れない
-    return;
-  }
-
-  // 「ギャラリーの保存済みサムネイルを削除」: ダウンロードはせず、表示中のファイルの保存済みサムネイルを削除する
-  if (fmt === 'delete-thumbs') {
-    errEl.textContent = '';
-    let r = null;
-    try { r = await deleteGalleryThumbs(); } catch (e) { /* 下で失敗を伝える */ }
-    if (!r) errEl.textContent = t('tc.clearFailed');
-    else if (r.unavailable) errEl.textContent = t('tc.unavailable');
-    else if (!r.deleted) errEl.textContent = t('td.none');
-    else errEl.textContent = tf('td.deleted', { n: r.deleted.toLocaleString() });
     return;
   }
 
