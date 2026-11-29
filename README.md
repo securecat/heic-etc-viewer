@@ -92,11 +92,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.34.1] - 2026-11-29
+### [3.35.0] - 2026-11-29
 
-#### Changed
+#### Added
 
-- Saved thumbnails now show faster in folders with many files. They are read in bulk and shown before the thumbnails that still need to be created. Previously, saved thumbnails waited in the same queue as the ones being created, so they were read one at a time
+- "Delete saved gallery thumbnails" after "Save gallery thumbnails" under "All" in the convert menu at the top. Pressing the download button deletes only the saved thumbnails of the files shown in the gallery. The thumbnails on screen stay until the folder is opened again. The result is shown to the right of the download button
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -196,11 +196,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.34.1] - 2026-11-29
+### [3.35.0] - 2026-11-29
 
-#### 変更
+#### 追加
 
-- ファイルの多いフォルダで、保存済みのサムネイルを速く表示するように。まとめて読み出し、これから作るサムネイルより先に表示する。これまでは、作るサムネイルと同じ順番待ちの列に並び、1件ずつ読み出していた
+- 上部の変換メニューの「すべて」の「ギャラリーのサムネイルを保存」の次に、「ギャラリーの保存済みサムネイルを削除」を追加。ダウンロードボタンを押すと、ギャラリーに表示中のファイルの保存済みサムネイルだけを削除する。画面に表示中のサムネイルは、フォルダを開き直すまでそのまま残る。結果はダウンロードボタンの右に表示する
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

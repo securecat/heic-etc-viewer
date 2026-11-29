@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.35.0] - 2026-11-29
+
+### Added
+
+- "Delete saved gallery thumbnails" after "Save gallery thumbnails" under "All" in the convert menu at the top. Pressing the download button deletes only the saved thumbnails of the files shown in the gallery. The thumbnails on screen stay until the folder is opened again. The result is shown to the right of the download button
+
 ## [3.34.1] - 2026-11-29
 
 ### Changed
@@ -833,6 +839,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.35.0] - 2026-11-29
+
+### 追加
+
+- 上部の変換メニューの「すべて」の「ギャラリーのサムネイルを保存」の次に、「ギャラリーの保存済みサムネイルを削除」を追加。ダウンロードボタンを押すと、ギャラリーに表示中のファイルの保存済みサムネイルだけを削除する。画面に表示中のサムネイルは、フォルダを開き直すまでそのまま残る。結果はダウンロードボタンの右に表示する
 
 ## [3.34.1] - 2026-11-29
 
