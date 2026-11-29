@@ -1669,6 +1669,7 @@ const I18N = {
     'err.selectFormat': 'Please select a file format',
     'err.cannotConvert': 'This file cannot be converted',
     'err.convFailed': 'Conversion failed',
+    'err.rotateTooLarge': 'Rotation failed. Videos of 2 GB or more can be too large to rotate in the browser',
     'err.noExport': 'No files to export',
     'err.zipNoneChecked': 'No files are checked for export',
     'zip.include': 'Include in ZIP: {name}',
@@ -1931,6 +1932,7 @@ const I18N = {
     'err.selectFormat': 'ファイル形式を選択してください',
     'err.cannotConvert': 'このファイルは変換できません',
     'err.convFailed': '変換に失敗しました',
+    'err.rotateTooLarge': '回転に失敗しました。2GB以上の動画は、ブラウザでは大きすぎて回転できないことがあります',
     'err.noExport': 'エクスポートするファイルがありません',
     'err.zipNoneChecked': 'エクスポートに含めるファイルにチェックがありません',
     'zip.include': 'ZIPに含める: {name}',
@@ -2839,6 +2841,8 @@ async function extractSoundBlob(file) {
 // 正しく反映されることを確認済み（2026-08-22）。
 // 出力コンテナは元の拡張子に合わせる（例えばWebMをMP4化すると、コーデックの互換性次第で
 // 「メタデータの書き換えだけ」のはずが暗黙の再エンコードに化けてしまうため）
+// これ以上の大きさの動画で回転に失敗したら、大きすぎたことを理由として伝える
+const ROTATE_LARGE_BYTES = 2 * 1024 * 1024 * 1024;
 async function rotateVideoBlob(file, degreesClockwise) {
   const { Input, Output, Conversion, ALL_FORMATS, BlobSource, Mp4OutputFormat, MovOutputFormat, WebMOutputFormat, BufferTarget } =
     await import('https://cdn.jsdelivr.net/npm/mediabunny@1.50.6/+esm');
@@ -7771,13 +7775,17 @@ document.getElementById('lbConvertDownload').addEventListener('click', async () 
       return;
     }
     errEl.textContent = '';
+    let file = null;
     try {
       const degrees = { 'rotate-90': 90, 'rotate-180': 180, 'rotate-270': 270 }[fmt];
-      const file = await resolveFile(entry);
+      file = await resolveFile(entry);
       const blob = await rotateVideoBlob(file, degrees);
       triggerDownload(blob, entry.name); // 拡張子は元のまま（rotateVideoBlobが元のコンテナ形式で出力するため）
     } catch (e) {
-      errEl.textContent = t('err.convFailed');
+      console.warn('rotate failed:', entry.name, e);
+      // 回転後の動画は、まるごとメモリ上に組み立ててからダウンロードする。
+      // 大きい動画はブラウザのメモリの上限に当たって失敗するので、理由が分かるように伝える
+      errEl.textContent = file && file.size >= ROTATE_LARGE_BYTES ? t('err.rotateTooLarge') : t('err.convFailed');
     }
     return;
   }
