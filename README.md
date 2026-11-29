@@ -60,6 +60,13 @@ Built as a single HTML file with no build tools or package dependencies.
 
 **HeV Sender** is a Chrome extension that collects images, videos, and PDFs from the page you are viewing and sends them to HEIC etc Viewer. See [its own README](chrome-extension/README.md) for details.
 
+## Command-line tools
+
+The [tools/](tools/) folder has batch files for Windows, for tasks that are clearly faster and lighter with native [FFmpeg](https://ffmpeg.org/) than in the browser. To use them, install FFmpeg so that `ffmpeg` and `ffprobe` can be run from the command line.
+
+- **convert-to-mp4.bat** — Converts every WMV and AVI file in the folder where you run it, and in its subfolders, to MP4. Each MP4 is saved next to the original, and files that already have an MP4 with the same name are skipped. The video is encoded on an NVIDIA graphics card (see the comments in the file for what to change without one). Long videos finish much faster this way than with HeV's in-browser conversion
+- **rotate-video.bat** — Rotates a video clockwise by 90, 180, or 270 degrees and saves it next to the original (e.g. `rotate-video.bat video.mp4 180`; 90 degrees when the angle is omitted). Only the rotation information is rewritten, without re-encoding the video, so it finishes right away with no loss in quality. HeV's rotate-and-save is limited to what fits in the browser's memory, but this works on videos of several GB
+
 ## Installation
 
 The easiest way is to open the hosted version on GitHub Pages:
@@ -155,6 +162,13 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 ## HeV Sender（連携Chrome拡張）
 
 **HeV Sender** は、表示中のページの画像・動画・PDFを収集して HEIC etc Viewer へ送出するChrome拡張です。詳細は[拡張側のREADME](chrome-extension/README.md)を参照してください。
+
+## コマンドラインツール
+
+[tools/](tools/) フォルダに、Windows 用のバッチファイルを置いています。ブラウザで処理するより、ネイティブの [FFmpeg](https://ffmpeg.org/) で処理したほうが明らかに速く、軽く済む作業のためのものです。使うには、FFmpeg をインストールし、`ffmpeg` と `ffprobe` をコマンドラインから実行できるようにしておいてください。
+
+- **convert-to-mp4.bat** — 実行したフォルダとそのサブフォルダにある WMV・AVI を、すべて MP4 に変換する。MP4 は元のファイルの隣に保存し、同じ名前の MP4 がすでにあるファイルは飛ばす。映像の変換には NVIDIA のグラフィックボードを使う（グラフィックボードがない場合の書き換え方は、ファイル内のコメントを参照）。長い動画は、HeV のブラウザ内での変換より、こちらのほうがずっと速く終わる
+- **rotate-video.bat** — 動画を時計回りに 90・180・270 度回転して、元のファイルの隣に保存する（例：`rotate-video.bat video.mp4 180`。角度を省くと 90 度）。映像を作り直さず、回転の情報だけを書き換えるので、すぐに終わり、画質も落ちない。HeV の回転保存はブラウザのメモリに収まる大きさまでだが、こちらは数GBの動画でも回転できる
 
 ## インストール
 
