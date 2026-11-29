@@ -84,15 +84,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.33.0] - 2026-11-29
-
-#### Added
-
-- "Save gallery thumbnails" at the end of "All" in the convert menu at the top. Pressing the download button saves the thumbnails shown in the gallery in the browser, whether or not auto-save is enabled. Thumbnails still being created are saved when they are ready. The result is shown to the right of the download button
+### [3.33.1] - 2026-11-29
 
 #### Changed
 
-- "Saved thumbnails" in the Settings tab is renamed "Auto-save thumbnails", and is now disabled by default. Thumbnails already saved are still used while it is disabled
+- When rotating and saving a video of 2 GB or more fails, the message now says that videos of that size can be too large to rotate and save in the browser. Previously, it only said that the conversion failed
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -184,15 +180,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.33.0] - 2026-11-29
-
-#### 追加
-
-- 上部の変換メニューの「すべて」の最後に「ギャラリーのサムネイルを保存」を追加。ダウンロードボタンを押すと、自動保存の設定にかかわらず、ギャラリーに表示しているサムネイルをブラウザに保存する。作成中のサムネイルは、できあがった時点で保存する。結果はダウンロードボタンの右に表示する
+### [3.33.1] - 2026-11-29
 
 #### 変更
 
-- 設定タブの「サムネイルの保存」を「サムネイルの自動保存」に改名し、初期値を無効に。無効のあいだも、保存済みのサムネイルは引き続き使う
+- 2GB以上の動画の回転保存に失敗した時、その大きさの動画はブラウザでは大きすぎて回転保存できないことがある旨を表示するように。これまでは、変換に失敗したことだけを表示していた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

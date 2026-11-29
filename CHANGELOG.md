@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.33.1] - 2026-11-29
+
+### Changed
+
+- When rotating and saving a video of 2 GB or more fails, the message now says that videos of that size can be too large to rotate and save in the browser. Previously, it only said that the conversion failed
+
 ## [3.33.0] - 2026-11-29
 
 ### Added
@@ -811,6 +817,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.33.1] - 2026-11-29
+
+### 変更
+
+- 2GB以上の動画の回転保存に失敗した時、その大きさの動画はブラウザでは大きすぎて回転保存できないことがある旨を表示するように。これまでは、変換に失敗したことだけを表示していた
 
 ## [3.33.0] - 2026-11-29
 
