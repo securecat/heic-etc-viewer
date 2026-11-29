@@ -84,11 +84,15 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.32.1] - 2026-11-29
+### [3.33.0] - 2026-11-29
+
+#### Added
+
+- "Save gallery thumbnails" at the end of "All" in the convert menu at the top. Pressing the download button saves the thumbnails shown in the gallery in the browser, whether or not auto-save is enabled. Thumbnails still being created are saved when they are ready. The result is shown to the right of the download button
 
 #### Changed
 
-- When "Saved thumbnails" is disabled in the Settings tab, thumbnails already saved are now still used until you delete them. Only saving new thumbnails stops. Previously, saved thumbnails were not used either
+- "Saved thumbnails" in the Settings tab is renamed "Auto-save thumbnails", and is now disabled by default. Thumbnails already saved are still used while it is disabled
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -180,11 +184,15 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.32.1] - 2026-11-29
+### [3.33.0] - 2026-11-29
+
+#### 追加
+
+- 上部の変換メニューの「すべて」の最後に「ギャラリーのサムネイルを保存」を追加。ダウンロードボタンを押すと、自動保存の設定にかかわらず、ギャラリーに表示しているサムネイルをブラウザに保存する。作成中のサムネイルは、できあがった時点で保存する。結果はダウンロードボタンの右に表示する
 
 #### 変更
 
-- 設定タブの「サムネイルの保存」を無効にしても、保存済みのサムネイルは削除するまで引き続き使うように。止まるのは、新しいサムネイルの保存だけになった。これまでは、保存済みのサムネイルも使わなかった
+- 設定タブの「サムネイルの保存」を「サムネイルの自動保存」に改名し、初期値を無効に。無効のあいだも、保存済みのサムネイルは引き続き使う
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
