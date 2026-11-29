@@ -10,8 +10,9 @@ if "%~1"=="" (
   echo Usage: rotate-video.bat "video.mp4" [90^|180^|270]
   goto :end
 )
+rem File paths in messages are quoted, so that a name with "&" is shown instead of being run as a command
 if not exist "%~1" (
-  echo File not found: %~1
+  echo File not found: "%~1"
   goto :end
 )
 
@@ -24,7 +25,7 @@ if not "%deg%"=="90" if not "%deg%"=="180" if not "%deg%"=="270" (
 
 set "out=%~dpn1-rotated%~x1"
 if exist "%out%" (
-  echo Already exists: %out%
+  echo Already exists: "%out%"
   goto :end
 )
 

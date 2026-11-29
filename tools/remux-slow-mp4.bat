@@ -17,11 +17,21 @@ set "here=%~dp0"
 set "dir=%~1"
 if "%dir%"=="" set "dir=%cd%"
 if not exist "%dir%\" (
-  echo Folder not found: %dir%
+  echo Folder not found: "%dir%"
   goto :end
 )
 
-for /r "%dir%" %%f in (*.mp4) do call :check "%%f"
+rem File names can contain characters that cmd treats specially (& %% ! ^).
+rem They are copied into variables here, while delayed expansion is off (so "!" stays as it is),
+rem and :check reads them only with delayed expansion (!name!), which never re-parses the value.
+rem Passing them as arguments to "call" would instead lose "%%" and run whatever follows "&".
+for /r "%dir%" %%f in (*.mp4) do (
+  set "file=%%f"
+  set "base=%%~dpnf"
+  set "name=%%~nf"
+  set "nameext=%%~nxf"
+  call :check
+)
 echo Done.
 
 :end
@@ -29,37 +39,37 @@ pause
 goto :eof
 
 :check
-set "name=%~n1"
-if /i "%name:~-6%"=="-remux" goto :eof
-if exist "%~dpn1-remux.mp4" goto :done
+setlocal EnableDelayedExpansion
+if /i "!name:~-6!"=="-remux" goto :eof
+if exist "!base!-remux.mp4" goto :done
 rem Only the "MDAT=<number>" line counts; anything else (such as an error) leaves boxes empty
 set "boxes="
-for /f "tokens=1,2 delims==" %%a in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%here%count-mdat.ps1" "%~1"') do (
+for /f "tokens=1,2 delims==" %%a in ('powershell -NoProfile -ExecutionPolicy Bypass -File "!here!count-mdat.ps1" "!file!"') do (
   if "%%a"=="MDAT" set "boxes=%%b"
 )
 if not defined boxes goto :unknown
-if %boxes% LSS 0 goto :unknown
-if %boxes% LSS 10 goto :skip
-echo Remux [%boxes% mdat boxes]: %~1
-ffmpeg -hide_banner -loglevel error -stats -i "%~1" -map 0 -c copy -movflags +faststart "%~dpn1-remux.mp4"
+if !boxes! LSS 0 goto :unknown
+if !boxes! LSS 10 goto :skip
+echo Remux [!boxes! mdat boxes]: !file!
+ffmpeg -hide_banner -loglevel error -stats -i "!file!" -map 0 -c copy -movflags +faststart "!base!-remux.mp4"
 if errorlevel 1 goto :failed
 goto :eof
 
 :skip
-echo Skip [%boxes% mdat]: %~nx1
+echo Skip [!boxes! mdat]: !nameext!
 goto :eof
 
 :done
-echo Skip [already remuxed]: %~nx1
+echo Skip [already remuxed]: !nameext!
 goto :eof
 
 :unknown
-echo Skip [could not check]: %~1
-echo   count-mdat.ps1: %here%count-mdat.ps1
+echo Skip [could not check]: !file!
+echo   count-mdat.ps1: !here!count-mdat.ps1
 goto :eof
 
 :failed
 rem Remove the unfinished file, so that the next run tries again
-if exist "%~dpn1-remux.mp4" del "%~dpn1-remux.mp4"
-echo Failed: %~1
+if exist "!base!-remux.mp4" del "!base!-remux.mp4"
+echo Failed: !file!
 goto :eof
