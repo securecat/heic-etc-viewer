@@ -1385,12 +1385,13 @@ input[type="range"]::-webkit-slider-thumb {
     </div>
     <button class="lb-close" id="lbClose" data-i18n-attr="aria-label:dialog.close,title:dialog.close" aria-label="Close" title="Close">✕</button>
   </div>
-  <div class="lb-img-wrap" id="lbImgWrap"><img id="lbImg" src="" alt="" width="1" height="1"></div>
+  <!-- src は表示時にJSで入れる。空の src="" は不正で、省略もできないため、それまでは透明な1×1のGIFを入れておく -->
+  <div class="lb-img-wrap" id="lbImgWrap"><img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1" height="1"></div>
   <div class="lb-diff-wrap" id="lbDiffWrap" style="display:none">
     <!-- title(ツールチップ)は付けない: 境界線追従中に表示されっぱなしになるブラウザ描画不具合があるため -->
     <div class="lb-diff-box" id="lbDiffBox">
-      <img id="lbDiffRight" src="" alt="" width="1" height="1">
-      <img id="lbDiffLeft" src="" alt="" width="1" height="1">
+      <img id="lbDiffRight" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1" height="1">
+      <img id="lbDiffLeft" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1" height="1">
       <div class="lb-diff-divider" id="lbDiffDivider" aria-hidden="true"></div>
       <div class="lb-diff-badge left" id="lbDiffBadgeLeft" aria-hidden="true"></div>
       <div class="lb-diff-badge right" id="lbDiffBadgeRight" aria-hidden="true"></div>
