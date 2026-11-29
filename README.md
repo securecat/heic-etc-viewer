@@ -92,11 +92,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.35.0] - 2026-11-29
+### [3.35.1] - 2026-11-29
 
-#### Added
+#### Changed
 
-- "Delete saved gallery thumbnails" after "Save gallery thumbnails" under "All" in the convert menu at the top. Pressing the download button deletes only the saved thumbnails of the files shown in the gallery. The thumbnails on screen stay until the folder is opened again. The result is shown to the right of the download button
+- Deleting the saved thumbnails of the gallery shown is now the "Delete thumbnails of this gallery" button, next to "Delete saved thumbnails" under "Auto-save thumbnails" in the Settings tab. The result is shown below the buttons, and "Saved now" is updated. Previously, it was "Delete saved gallery thumbnails" under "All" in the convert menu at the top
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -196,11 +196,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.35.0] - 2026-11-29
+### [3.35.1] - 2026-11-29
 
-#### 追加
+#### 変更
 
-- 上部の変換メニューの「すべて」の「ギャラリーのサムネイルを保存」の次に、「ギャラリーの保存済みサムネイルを削除」を追加。ダウンロードボタンを押すと、ギャラリーに表示中のファイルの保存済みサムネイルだけを削除する。画面に表示中のサムネイルは、フォルダを開き直すまでそのまま残る。結果はダウンロードボタンの右に表示する
+- ギャラリーに表示中のファイルの保存済みサムネイルの削除を、設定タブの「サムネイルの自動保存」の「保存したサムネイルを削除」の隣の、「このギャラリーのサムネイルを削除」ボタンで行うように。結果はボタンの下に表示し、「現在の保存数」も更新する。これまでは、上部の変換メニューの「すべて」の「ギャラリーの保存済みサムネイルを削除」で行っていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

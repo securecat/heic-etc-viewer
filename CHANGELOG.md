@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.35.1] - 2026-11-29
+
+### Changed
+
+- Deleting the saved thumbnails of the gallery shown is now the "Delete thumbnails of this gallery" button, next to "Delete saved thumbnails" under "Auto-save thumbnails" in the Settings tab. The result is shown below the buttons, and "Saved now" is updated. Previously, it was "Delete saved gallery thumbnails" under "All" in the convert menu at the top
+
 ## [3.35.0] - 2026-11-29
 
 ### Added
@@ -839,6 +845,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.35.1] - 2026-11-29
+
+### 変更
+
+- ギャラリーに表示中のファイルの保存済みサムネイルの削除を、設定タブの「サムネイルの自動保存」の「保存したサムネイルを削除」の隣の、「このギャラリーのサムネイルを削除」ボタンで行うように。結果はボタンの下に表示し、「現在の保存数」も更新する。これまでは、上部の変換メニューの「すべて」の「ギャラリーの保存済みサムネイルを削除」で行っていた
 
 ## [3.35.0] - 2026-11-29
 
