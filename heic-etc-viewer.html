@@ -994,6 +994,13 @@ input[type="range"]::-webkit-slider-thumb {
   margin: 0 0 8px;
 }
 .settings-select { font-size: 16px; }
+.thumb-store-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
 .inline-code {
   background: rgba(255,255,255,0.08);
   padding: 2px 6px;
@@ -1245,9 +1252,18 @@ input[type="range"]::-webkit-slider-thumb {
     </fieldset>
     <fieldset class="settings-fieldset">
       <legend data-i18n="tc.legend">Auto-save thumbnails</legend>
-      <p class="settings-note" data-i18n="tc.desc">Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand.</p>
+      <p class="settings-note" data-i18n="tc.desc">Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away.</p>
       <label><input type="radio" name="thumbPersist" value="on"> <span data-i18n="tc.on">Enabled</span></label>
       <label><input type="radio" name="thumbPersist" value="off"> <span data-i18n="tc.off">Disabled</span></label>
+      <div class="thumb-store-limit">
+        <label for="thumbStoreLimit" data-i18n="tc.limit">Storage limit</label>
+        <select id="thumbStoreLimit" class="sort-select settings-select">
+          <option value="1">1 GB</option>
+          <option value="2">2 GB</option>
+          <option value="4">4 GB</option>
+          <option value="8">8 GB</option>
+        </select>
+      </div>
       <p class="settings-note thumb-store-usage" id="thumbStoreUsage"></p>
       <button class="btn" type="button" id="thumbStoreClear" data-i18n="tc.clear">Delete saved thumbnails</button>
       <p class="settings-note thumb-store-status" id="thumbStoreStatus" role="status"></p>
@@ -1601,7 +1617,8 @@ const I18N = {
     'sc.on': 'Enabled',
     'sc.off': 'Disabled',
     'tc.legend': 'Auto-save thumbnails',
-    'tc.desc': 'Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand.',
+    'tc.desc': 'Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Thumbnails are saved up to the storage limit below; when it is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand. Lowering the limit deletes the excess right away.',
+    'tc.limit': 'Storage limit',
     'tc.on': 'Enabled',
     'tc.off': 'Disabled',
     'tc.usage': 'Saved now: {n} thumbnails ({size})',
@@ -1864,7 +1881,8 @@ const I18N = {
     'sc.on': '有効',
     'sc.off': '無効',
     'tc.legend': 'サムネイルの自動保存',
-    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存しておくと、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。有効にすると、表示したサムネイルをすべて自動で保存します。無効の場合は自動では保存しません。残したいフォルダのサムネイルは、上部の変換メニューで「すべて」と「ギャラリーのサムネイルを保存」を選び、ダウンロードボタンを押すと保存できます。無効にしても、保存済みのサムネイルは削除するまで引き続き使います。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。合計1GBまで保存し、超えた場合は、自動で保存したものも手動で保存したものも区別せず、長く使っていないサムネイルから削除します。',
+    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存しておくと、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。有効にすると、表示したサムネイルをすべて自動で保存します。無効の場合は自動では保存しません。残したいフォルダのサムネイルは、上部の変換メニューで「すべて」と「ギャラリーのサムネイルを保存」を選び、ダウンロードボタンを押すと保存できます。無効にしても、保存済みのサムネイルは削除するまで引き続き使います。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。下の「保存する容量の上限」まで保存し、超えた場合は、自動で保存したものも手動で保存したものも区別せず、長く使っていないサムネイルから削除します。上限を下げると、超えた分をすぐに削除します。',
+    'tc.limit': '保存する容量の上限',
     'tc.on': '有効',
     'tc.off': '無効',
     'tc.usage': '現在の保存数:{n}件({size})',
@@ -3180,12 +3198,20 @@ function clearThumbCache() {
 // ブラウザからは物理パスが分からないため、「ルートフォルダ名＋相対パス（スターと同じ）＋サイズ＋更新日時」
 // が全部同じなら同じファイルとみなす。編集すれば更新日時が変わるので、古いサムネイルは出ない。
 // フォルダを持たないファイル（HeV Senderからの受信・個別ドロップ）は見分けられないため保存しない。
-// 容量は合計1GBまで。超えたら、長く使っていないものから消す。
+// 容量の上限は設定で選ぶ（1・2・4・8GB）。超えたら、長く使っていないものから消す。
 // キャッシュなので navigator.storage.persist() は使わず、ディスクが足りない時はブラウザに消させる
 const THUMB_PERSIST_STORAGE_KEY = 'hev-thumb-persist';
+const THUMB_LIMIT_STORAGE_KEY = 'hev-thumb-limit-gb';
 const THUMB_DB_NAME = 'hev-thumbs';
-const THUMB_PERSIST_MAX_BYTES = 1024 * 1024 * 1024;
-const THUMB_PERSIST_PRUNE_TO = THUMB_PERSIST_MAX_BYTES * 0.9; // 超えたら、少し余裕ができるまで消す
+const THUMB_LIMIT_GB_OPTIONS = [1, 2, 4, 8];
+const THUMB_LIMIT_GB_DEFAULT = 4;
+let thumbLimitGb = (() => {
+  let v = NaN;
+  try { v = Number(localStorage.getItem(THUMB_LIMIT_STORAGE_KEY)); } catch (e) { /* 初期値を使う */ }
+  return THUMB_LIMIT_GB_OPTIONS.includes(v) ? v : THUMB_LIMIT_GB_DEFAULT;
+})();
+const thumbPersistMaxBytes = () => thumbLimitGb * 1024 * 1024 * 1024;
+const THUMB_PERSIST_PRUNE_RATIO = 0.9; // 超えたら、上限の9割になるまで消す（少し余裕を作る）
 const THUMB_TOUCH_INTERVAL_MS = 24 * 60 * 60 * 1000; // 「最後に使った日時」の更新は1日1回まで
 // サムネイルの作り方（動画のフレームの選び方など）を変えたら上げる。古い作り方のものは使わず、容量の上限で消えていく
 const THUMB_PERSIST_VERSION = 1;
@@ -3377,10 +3403,12 @@ async function pruneThumbStore() {
     if (!db) return;
     const metas = await idbRequest(db.transaction('meta', 'readonly').objectStore('meta').index('used').getAll());
     let total = metas.reduce((sum, m) => sum + (m.bytes || 0), 0);
-    if (total <= THUMB_PERSIST_MAX_BYTES) return;
+    const max = thumbPersistMaxBytes();
+    if (total <= max) return;
+    const pruneTo = max * THUMB_PERSIST_PRUNE_RATIO;
     const tx = db.transaction(['thumbs', 'meta'], 'readwrite');
     for (const m of metas) { // 使った日時の古い順
-      if (total <= THUMB_PERSIST_PRUNE_TO) break;
+      if (total <= pruneTo) break;
       tx.objectStore('thumbs').delete(m.k);
       tx.objectStore('meta').delete(m.k);
       total -= m.bytes || 0;
@@ -3588,6 +3616,18 @@ document.querySelectorAll('input[name="thumbPersist"]').forEach(radio => {
 
 const thumbStoreUsage = document.getElementById('thumbStoreUsage');
 const thumbStoreStatus = document.getElementById('thumbStoreStatus');
+const thumbStoreLimit = document.getElementById('thumbStoreLimit');
+thumbStoreLimit.value = String(thumbLimitGb);
+thumbStoreLimit.addEventListener('change', async () => {
+  const v = Number(thumbStoreLimit.value);
+  if (!THUMB_LIMIT_GB_OPTIONS.includes(v)) return;
+  thumbLimitGb = v;
+  try { localStorage.setItem(THUMB_LIMIT_STORAGE_KEY, String(v)); } catch (e) { /* 表示中は保持する */ }
+  thumbStoreStatus.textContent = '';
+  // 上限を下げた場合は、超えている分をすぐに消して、保存数の表示に反映する
+  await pruneThumbStore();
+  updateThumbStoreUsage();
+});
 
 async function updateThumbStoreUsage() {
   let usage = null;
