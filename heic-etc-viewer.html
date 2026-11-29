@@ -997,6 +997,9 @@ input[type="range"]::-webkit-slider-thumb {
 /* 削除できなかった・対象がなかった時。色は .convert-error と揃える（#222 の上で約7:1）。
    #infoDialog p の色指定より優先させるため、IDから指定する */
 #infoDialog .thumb-store-status.is-error { color: #FF8A8A; }
+/* 成功の通知（削除できた・保存できた）。#222 の上で約9.9:1 */
+#infoDialog .thumb-store-status.is-success,
+.convert-group .convert-error.is-success { color: #7EE0A0; }
 .thumb-store-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3733,11 +3736,12 @@ async function updateThumbStoreUsage() {
   else thumbStoreUsage.textContent = tf('tc.usage', { n: usage.count.toLocaleString(), size: formatStorageSize(usage.bytes) });
 }
 
-// 削除の結果を表示する。削除できなかった・対象がなかった時はエラーの色にする。
+// 削除の結果を表示する。kind は 'success'（削除できた）か 'error'（削除できなかった・対象がなかった）。
 // 結果は、ユーザーが次の操作をするか設定を開き直すまで表示したままにする
-function setThumbStoreStatus(text, isError) {
+function setThumbStoreStatus(text, kind) {
   thumbStoreStatus.textContent = text;
-  thumbStoreStatus.classList.toggle('is-error', !!isError);
+  thumbStoreStatus.classList.toggle('is-error', kind === 'error');
+  thumbStoreStatus.classList.toggle('is-success', kind === 'success');
 }
 
 // 全削除は取り消せないため、設定ダイアログの上に確認ダイアログを重ねて開く
@@ -3746,9 +3750,9 @@ const thumbClearDialog = document.getElementById('thumbClearDialog');
 document.getElementById('thumbStoreClear').addEventListener('click', async () => {
   let usage = null;
   try { usage = await getThumbStoreUsage(); } catch (e) { /* 下で「保存できません」と表示する */ }
-  if (!usage) { setThumbStoreStatus(t('tc.unavailable'), true); return; }
-  if (usage.count === 0) { setThumbStoreStatus(t('tc.clearNone'), true); return; }
-  setThumbStoreStatus('', false);
+  if (!usage) { setThumbStoreStatus(t('tc.unavailable'), 'error'); return; }
+  if (usage.count === 0) { setThumbStoreStatus(t('tc.clearNone'), 'error'); return; }
+  setThumbStoreStatus('', null);
   document.getElementById('thumbClearMessage').textContent =
     tf('tc.clearConfirm', { n: usage.count.toLocaleString(), size: formatStorageSize(usage.bytes) });
   thumbClearDialog.showModal();
@@ -3758,17 +3762,17 @@ document.getElementById('thumbClearOk').addEventListener('click', async () => {
   thumbClearDialog.close();
   let ok = false;
   try { ok = await clearThumbStore(); } catch (e) { /* 下で失敗を伝える */ }
-  setThumbStoreStatus(t(ok ? 'tc.cleared' : 'tc.clearFailed'), !ok);
+  setThumbStoreStatus(t(ok ? 'tc.cleared' : 'tc.clearFailed'), ok ? 'success' : 'error');
   updateThumbStoreUsage();
 });
 
 document.getElementById('thumbStoreClearGallery').addEventListener('click', async () => {
   let r = null;
   try { r = await deleteGalleryThumbs(); } catch (e) { /* 下で失敗を伝える */ }
-  if (!r) setThumbStoreStatus(t('tc.clearFailed'), true);
-  else if (r.unavailable) setThumbStoreStatus(t('tc.unavailable'), true);
-  else if (!r.deleted) setThumbStoreStatus(t('tc.galleryNone'), true);
-  else setThumbStoreStatus(tf('tc.galleryCleared', { n: r.deleted.toLocaleString() }), false);
+  if (!r) setThumbStoreStatus(t('tc.clearFailed'), 'error');
+  else if (r.unavailable) setThumbStoreStatus(t('tc.unavailable'), 'error');
+  else if (!r.deleted) setThumbStoreStatus(t('tc.galleryNone'), 'error');
+  else setThumbStoreStatus(tf('tc.galleryCleared', { n: r.deleted.toLocaleString() }), 'success');
   updateThumbStoreUsage();
 });
 
@@ -8099,6 +8103,7 @@ async function convertAndDownloadCombinedPdf(entries) {
 document.getElementById('bulkConvertDownload').addEventListener('click', async () => {
   const fmt = document.getElementById('bulkConvertFormat').value;
   const errEl = document.getElementById('bulkConvertError');
+  errEl.classList.remove('is-success'); // 成功の色は、その操作の結果を出す時だけ付け直す
   if (!fmt) {
     errEl.textContent = t('err.selectFormat');
     return;
@@ -8159,6 +8164,8 @@ document.getElementById('bulkConvertDownload').addEventListener('click', async (
     if (r.failed) parts.push(tf('ts.failed', { n: r.failed.toLocaleString() }));
     if (r.pending) parts.push(tf('ts.pending', { n: r.pending.toLocaleString() }));
     errEl.textContent = parts.join(lang === 'ja' ? '' : ' '); // 日本語は文末の「。」で区切れるので空白を入れない
+    // 保存できなかったものが1件でもあればエラーの色（既定）、なければ成功の色
+    errEl.classList.toggle('is-success', !r.failed);
     return;
   }
 
