@@ -994,6 +994,8 @@ input[type="range"]::-webkit-slider-thumb {
   margin: 0 0 8px;
 }
 .settings-select { font-size: 16px; }
+/* 削除できなかった・対象がなかった時。色は .convert-error と揃える（#222 の上で約7:1） */
+.settings-fieldset .thumb-store-status.is-error { color: #FF8A8A; }
 .thumb-store-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1066,7 +1068,7 @@ input[type="range"]::-webkit-slider-thumb {
 .bookmarks-error:not(:empty) { background: var(--bg); border-radius: var(--radius); padding: 6px 8px; margin-top: 4px; }
 
 /* ── ブックマーク追加・削除ダイアログ ── */
-#bookmarkAddDialog, #bookmarkDeleteDialog {
+#bookmarkAddDialog, #bookmarkDeleteDialog, #thumbClearDialog {
   position: fixed;
   inset: 0;
   margin: auto;
@@ -1079,10 +1081,10 @@ input[type="range"]::-webkit-slider-thumb {
   max-width: 420px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
-#bookmarkAddDialog[open], #bookmarkDeleteDialog[open] { display: flex; flex-direction: column; gap: 14px; }
-#bookmarkAddDialog::backdrop, #bookmarkDeleteDialog::backdrop { background: var(--overlay); }
-#bookmarkAddDialog h2, #bookmarkDeleteDialog h2 { font-size: 18px; font-weight: 600; }
-#bookmarkDeleteDialog p { font-size: 16px; line-height: 1.6; }
+#bookmarkAddDialog[open], #bookmarkDeleteDialog[open], #thumbClearDialog[open] { display: flex; flex-direction: column; gap: 14px; }
+#bookmarkAddDialog::backdrop, #bookmarkDeleteDialog::backdrop, #thumbClearDialog::backdrop { background: var(--overlay); }
+#bookmarkAddDialog h2, #bookmarkDeleteDialog h2, #thumbClearDialog h2 { font-size: 18px; font-weight: 600; }
+#bookmarkDeleteDialog p, #thumbClearDialog p { font-size: 16px; line-height: 1.6; }
 .bookmark-field { display: flex; flex-direction: column; gap: 6px; }
 .bookmark-field label { font-size: 16px; color: var(--text); }
 .bookmark-name-input {
@@ -1340,6 +1342,16 @@ input[type="range"]::-webkit-slider-thumb {
   <div class="dialog-actions">
     <button type="button" class="btn" id="bookmarkDeleteCancel" data-i18n="bookmarks.cancel">Cancel</button>
     <button type="button" class="btn primary" id="bookmarkDeleteOk" data-i18n="bookmarks.ok">OK</button>
+  </div>
+</dialog>
+
+<!-- 保存したサムネイルの全削除の確認ダイアログ（設定ダイアログの上に重ねて開く） -->
+<dialog id="thumbClearDialog" aria-labelledby="thumbClearTitle">
+  <h2 id="thumbClearTitle" data-i18n="tc.clear">Delete saved thumbnails</h2>
+  <p id="thumbClearMessage"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn" id="thumbClearCancel" data-i18n="bookmarks.cancel">Cancel</button>
+    <button type="button" class="btn primary" id="thumbClearOk" data-i18n="tc.clearOk">Delete</button>
   </div>
 </dialog>
 
@@ -1636,6 +1648,9 @@ const I18N = {
     'tc.cleared': 'Deleted all saved thumbnails.',
     'tc.clearFailed': 'Could not delete the saved thumbnails.',
     'tc.clearGallery': 'Delete thumbnails of this gallery',
+    'tc.clearConfirm': 'This will delete all {n} thumbnails ({size}) saved in this browser.',
+    'tc.clearOk': 'Delete',
+    'tc.clearNone': 'There are no saved thumbnails.',
     'tc.galleryCleared': 'Deleted the saved thumbnails of this gallery: {n}.',
     'tc.galleryNone': 'This gallery has no saved thumbnails.',
     'g.formats.h': 'Supported file formats (view)',
@@ -1903,6 +1918,9 @@ const I18N = {
     'tc.cleared': '保存したサムネイルをすべて削除しました。',
     'tc.clearFailed': '保存したサムネイルを削除できませんでした。',
     'tc.clearGallery': 'このギャラリーのサムネイルを削除',
+    'tc.clearConfirm': 'このブラウザに保存したサムネイル{n}件({size})を、すべて削除します。',
+    'tc.clearOk': '削除',
+    'tc.clearNone': '保存したサムネイルはありません。',
     'tc.galleryCleared': 'このギャラリーの保存したサムネイルを{n}件削除しました。',
     'tc.galleryNone': 'このギャラリーに保存したサムネイルはありません。',
     'g.formats.h': '対応ファイル形式(表示)',
@@ -3714,21 +3732,42 @@ async function updateThumbStoreUsage() {
   else thumbStoreUsage.textContent = tf('tc.usage', { n: usage.count.toLocaleString(), size: formatStorageSize(usage.bytes) });
 }
 
+// 削除の結果を表示する。削除できなかった・対象がなかった時はエラーの色にする。
+// 結果は、ユーザーが次の操作をするか設定を開き直すまで表示したままにする
+function setThumbStoreStatus(text, isError) {
+  thumbStoreStatus.textContent = text;
+  thumbStoreStatus.classList.toggle('is-error', !!isError);
+}
+
+// 全削除は取り消せないため、設定ダイアログの上に確認ダイアログを重ねて開く
+// （キャンセルが先頭なので、開いた直後のフォーカスはキャンセルに置かれる。閉じるとネイティブの挙動でこのボタンへ戻る）
+const thumbClearDialog = document.getElementById('thumbClearDialog');
 document.getElementById('thumbStoreClear').addEventListener('click', async () => {
+  let usage = null;
+  try { usage = await getThumbStoreUsage(); } catch (e) { /* 下で「保存できません」と表示する */ }
+  if (!usage) { setThumbStoreStatus(t('tc.unavailable'), true); return; }
+  if (usage.count === 0) { setThumbStoreStatus(t('tc.clearNone'), true); return; }
+  setThumbStoreStatus('', false);
+  document.getElementById('thumbClearMessage').textContent =
+    tf('tc.clearConfirm', { n: usage.count.toLocaleString(), size: formatStorageSize(usage.bytes) });
+  thumbClearDialog.showModal();
+});
+document.getElementById('thumbClearCancel').addEventListener('click', () => thumbClearDialog.close());
+document.getElementById('thumbClearOk').addEventListener('click', async () => {
+  thumbClearDialog.close();
   let ok = false;
   try { ok = await clearThumbStore(); } catch (e) { /* 下で失敗を伝える */ }
-  // 結果は、ユーザーが次の操作をするか設定を開き直すまで表示したままにする
-  thumbStoreStatus.textContent = t(ok ? 'tc.cleared' : 'tc.clearFailed');
+  setThumbStoreStatus(t(ok ? 'tc.cleared' : 'tc.clearFailed'), !ok);
   updateThumbStoreUsage();
 });
 
 document.getElementById('thumbStoreClearGallery').addEventListener('click', async () => {
   let r = null;
   try { r = await deleteGalleryThumbs(); } catch (e) { /* 下で失敗を伝える */ }
-  if (!r) thumbStoreStatus.textContent = t('tc.clearFailed');
-  else if (r.unavailable) thumbStoreStatus.textContent = t('tc.unavailable');
-  else if (!r.deleted) thumbStoreStatus.textContent = t('tc.galleryNone');
-  else thumbStoreStatus.textContent = tf('tc.galleryCleared', { n: r.deleted.toLocaleString() });
+  if (!r) setThumbStoreStatus(t('tc.clearFailed'), true);
+  else if (r.unavailable) setThumbStoreStatus(t('tc.unavailable'), true);
+  else if (!r.deleted) setThumbStoreStatus(t('tc.galleryNone'), true);
+  else setThumbStoreStatus(tf('tc.galleryCleared', { n: r.deleted.toLocaleString() }), false);
   updateThumbStoreUsage();
 });
 
