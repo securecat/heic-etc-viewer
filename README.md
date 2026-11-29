@@ -16,7 +16,7 @@ A single-file local image/video viewer and converter with HEIC, PDF, and ICO sup
 
 - WAI-ARIA APG-compliant folder tree (fully keyboard operable) and folder drag & drop
 - Two gallery layouts: the default grid, and a justified tile view that packs thumbnails edge-to-edge row by row while preserving their aspect ratios — thumbnail size is adjustable in both
-- Thumbnail caching, saved in the browser so thumbnails show right away the next time (can be turned off in Settings); video thumbnails automatically pick a representative frame, skipping dark or fade-in openings
+- Thumbnail caching, saved in the browser so thumbnails show right away the next time (saved by hand per folder, or automatically when auto-save is enabled in Settings); video thumbnails automatically pick a representative frame, skipping dark or fade-in openings
 - Video thumbnails play muted, at thumbnail size, while the pointer or keyboard focus rests on them — switchable in Settings, and off by default when the system asks for reduced motion
 - Files whose extension doesn't match their content (e.g. a `.heic` file that is really a JPEG) are detected and handled by their real format
 - Star files from the lightbox, and filter the gallery to starred files and/or by filename
@@ -112,7 +112,7 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 
 - WAI-ARIA APG準拠のフォルダツリー（キーボード操作に完全対応）と、フォルダのドラッグ＆ドロップ
 - ギャラリーは通常のグリッド表示に加え、縦横比を保ったままサムネイルを行ごとに隙間なく敷き詰めるタイル表示に切り替え可能。サムネイルサイズはどちらの表示でも調整できる
-- サムネイルのキャッシュ。ブラウザに保存し、次に開いたときもすぐに表示する（設定で無効にできる）。動画のサムネイルは冒頭の暗転やフェードインを避けて代表フレームを自動選択
+- サムネイルのキャッシュ。ブラウザに保存し、次に開いたときもすぐに表示する（フォルダごとに手動で保存するか、設定で自動保存を有効にする）。動画のサムネイルは冒頭の暗転やフェードインを避けて代表フレームを自動選択
 - 動画のサムネイルは、マウスカーソルまたはキーボードフォーカスがある間、サムネイルのサイズのまま無音で再生。設定で切り替え可能（OSのモーション低減設定が有効な場合は初期値OFF）
 - 拡張子と中身が食い違うファイル（例：中身がJPEGの `.heic`）は、実際の形式を検出して扱う
 - ライトボックスでファイルにスターを付け、ギャラリーをスター付きのファイルやファイル名で絞り込める

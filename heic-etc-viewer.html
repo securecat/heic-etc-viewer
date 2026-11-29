@@ -1244,8 +1244,8 @@ input[type="range"]::-webkit-slider-thumb {
       <label><input type="radio" name="lbShortcuts" value="off"> <span data-i18n="sc.off">Disabled</span></label>
     </fieldset>
     <fieldset class="settings-fieldset">
-      <legend data-i18n="tc.legend">Saved thumbnails</legend>
-      <p class="settings-note" data-i18n="tc.desc">Saves gallery thumbnails in this browser, so a file you have seen before shows its thumbnail right away, even after opening another folder or restarting the browser. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first. When this is disabled, new thumbnails are not saved, but thumbnails already saved are still used until you delete them.</p>
+      <legend data-i18n="tc.legend">Auto-save thumbnails</legend>
+      <p class="settings-note" data-i18n="tc.desc">Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder's name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand.</p>
       <label><input type="radio" name="thumbPersist" value="on"> <span data-i18n="tc.on">Enabled</span></label>
       <label><input type="radio" name="thumbPersist" value="off"> <span data-i18n="tc.off">Disabled</span></label>
       <p class="settings-note thumb-store-usage" id="thumbStoreUsage"></p>
@@ -1600,8 +1600,8 @@ const I18N = {
     'sc.desc': 'Single-key shortcuts in the lightbox (Z, R, C, 1, L, S). Disable them if they conflict with key commands of a screen reader or other assistive technology. Arrow keys and Esc always work.',
     'sc.on': 'Enabled',
     'sc.off': 'Disabled',
-    'tc.legend': 'Saved thumbnails',
-    'tc.desc': 'Saves gallery thumbnails in this browser, so a file you have seen before shows its thumbnail right away, even after opening another folder or restarting the browser. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first. When this is disabled, new thumbnails are not saved, but thumbnails already saved are still used until you delete them.',
+    'tc.legend': 'Auto-save thumbnails',
+    'tc.desc': 'Gallery thumbnails saved in this browser show right away the next time, even after opening another folder or restarting the browser. When this is enabled, every thumbnail shown is saved automatically. When it is disabled, nothing is saved automatically; to save the thumbnails of a folder you want to keep, choose "All" and then "Save gallery thumbnails" in the convert menu at the top, and press the download button. Thumbnails already saved are still used until you delete them, even when this is disabled. A file counts as the same when the opened folder\'s name, its path within that folder, its size, and its last-modified time all match. Files received from HeV Sender, or dropped without a folder, are not saved. Up to 1 GB in total; when that is exceeded, the thumbnails unused for the longest time are deleted first, whether they were saved automatically or by hand.',
     'tc.on': 'Enabled',
     'tc.off': 'Disabled',
     'tc.usage': 'Saved now: {n} thumbnails ({size})',
@@ -1681,6 +1681,11 @@ const I18N = {
     'err.noConvertible': 'No convertible files',
     'err.needTwo': 'Need at least 2 files to combine into one PDF',
     'fmt.altJson': 'Export alt text (AI)',
+    'fmt.saveThumbs': 'Save gallery thumbnails',
+    'ts.saved': 'Thumbnails saved: {n}.',
+    'ts.failed': 'Could not save: {n}.',
+    'ts.pending': 'Still being created: {n} (they will be saved when ready).',
+    'ts.none': 'There are no thumbnails to save.',
     'fmt.alt': 'Alt text',
     'alt.generateText': '✨Generate',
     'alt.generateLabel': 'Generate alt text',
@@ -1857,8 +1862,8 @@ const I18N = {
     'sc.desc': 'ライトボックスの1文字キーのショートカット(Z・R・C・1・L・S)です。スクリーンリーダーなど支援技術のキー操作と競合する場合は無効にしてください。矢印キーとEscは常に有効です。',
     'sc.on': '有効',
     'sc.off': '無効',
-    'tc.legend': 'サムネイルの保存',
-    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存し、一度表示したファイルは、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。合計1GBまで保存し、超えた場合は、長く使っていないサムネイルから削除します。無効にすると、新しいサムネイルは保存しませんが、保存済みのサムネイルは削除するまで引き続き使います。',
+    'tc.legend': 'サムネイルの自動保存',
+    'tc.desc': 'ギャラリーのサムネイルをこのブラウザに保存しておくと、別のフォルダを開いた後やブラウザを開き直した後でも、すぐにサムネイルを表示します。有効にすると、表示したサムネイルをすべて自動で保存します。無効の場合は自動では保存しません。残したいフォルダのサムネイルは、上部の変換メニューで「すべて」と「ギャラリーのサムネイルを保存」を選び、ダウンロードボタンを押すと保存できます。無効にしても、保存済みのサムネイルは削除するまで引き続き使います。開いたフォルダの名前、その中でのパス、ファイルサイズ、更新日時がすべて同じなら、同じファイルとみなします。HeV Sender から受け取ったファイルと、フォルダなしでドロップしたファイルは保存しません。合計1GBまで保存し、超えた場合は、自動で保存したものも手動で保存したものも区別せず、長く使っていないサムネイルから削除します。',
     'tc.on': '有効',
     'tc.off': '無効',
     'tc.usage': '現在の保存数:{n}件({size})',
@@ -1938,6 +1943,11 @@ const I18N = {
     'err.noConvertible': '変換可能なファイルがありません',
     'err.needTwo': '1つのPDFにまとめるには、少なくとも2つのファイルが必要です',
     'fmt.altJson': '代替テキストをエクスポート(AI)',
+    'fmt.saveThumbs': 'ギャラリーのサムネイルを保存',
+    'ts.saved': '{n}件のサムネイルを保存しました。',
+    'ts.failed': '{n}件は保存できませんでした。',
+    'ts.pending': '作成中の{n}件は、できあがった時点で保存します。',
+    'ts.none': '保存できるサムネイルがありません。',
     'fmt.alt': '代替テキスト',
     'alt.generateText': '✨生成',
     'alt.generateLabel': '代替テキストを生成',
@@ -3142,6 +3152,8 @@ function cacheKey(file) {
 function clearThumbCache() {
   thumbCache.forEach(v => { try { URL.revokeObjectURL(v.url); } catch(e){} });
   thumbCache.clear();
+  thumbSaveCandidates.clear();
+  thumbManualSaveNode = null;
   aspectRatioCache.clear();
   // 変換済みWMV/AVI/MKVは実体が大きいので、キャッシュを捨てる時に一緒に解放する
   wmvBlobCache.forEach(url => { try { URL.revokeObjectURL(url); } catch(e){} });
@@ -3174,9 +3186,19 @@ const THUMB_TOUCH_INTERVAL_MS = 24 * 60 * 60 * 1000; // 「最後に使った日
 // サムネイルの作り方（動画のフレームの選び方など）を変えたら上げる。古い作り方のものは使わず、容量の上限で消えていく
 const THUMB_PERSIST_VERSION = 1;
 
+// 自動保存の初期値は無効。ダウンロードフォルダのような一時置き場のサムネイルまで溜めないため。
+// 残したいフォルダは、変換メニューの「ギャラリーのサムネイルを保存」で手動で保存する
 let thumbPersistEnabled = (() => {
-  try { return localStorage.getItem(THUMB_PERSIST_STORAGE_KEY) !== 'off'; } catch (e) { return true; }
+  try { return localStorage.getItem(THUMB_PERSIST_STORAGE_KEY) === 'on'; } catch (e) { return false; }
 })();
+
+// 手動保存のために、表示したサムネイルの保存用データを覚えておく。cacheKey → { pkey, data?, makeBlob?, saved }
+// （自動保存が無効の間も覚えておき、手動保存の時に書き込む。thumbCache と同じく、フォルダを読み込み直すまで持つ）
+const thumbSaveCandidates = new Map();
+// 手動保存を押したフォルダ。そのフォルダを表示している間にできあがったサムネイルは、自動保存が無効でも保存する
+let thumbManualSaveNode = null;
+// 今のギャラリーで、サムネイルの読み込みがまだ終わっていないファイル（手動保存の「作成中」の件数に使う）
+const thumbLoadsPending = new Set();
 
 let thumbDbPromise = null;
 function openThumbDb() {
@@ -3246,22 +3268,103 @@ async function thumbPersistGet(pkey) {
 }
 
 let thumbPruneTimer = null;
+// できあがったサムネイルを受け取る。手動保存に備えて覚えておき、自動保存が有効
+// （または手動保存を押したフォルダを表示中）なら、すぐに書き込む。
 // data: { blob, dim, ratio, realType?, icoCount?, duration?, needsConvert? }
-async function thumbPersistPut(pkey, data) {
-  if (!pkey || !thumbPersistEnabled || !data.blob) return;
+// HEIC・TIFF は縮小に手間がかかるため、blob の代わりに作り方（makeBlob）を渡し、保存する時に作る
+function thumbPersistPut(key, pkey, data, makeBlob) {
+  if (!key || !pkey || (!data.blob && !makeBlob)) return;
+  const cand = { pkey, data, makeBlob, saved: false };
+  thumbSaveCandidates.set(key, cand);
+  if (thumbPersistEnabled || (thumbManualSaveNode && thumbManualSaveNode === currentNode)) {
+    saveThumbCandidate(cand).catch(() => {});
+  }
+}
+
+// 覚えておいたサムネイルを1件書き込む。書き込めたら true
+async function saveThumbCandidate(cand) {
+  if (cand.saved) return true;
+  if (!cand.data.blob) cand.data = { ...cand.data, blob: await cand.makeBlob() };
+  const ok = await writePersistedThumb(cand.pkey, cand.data);
+  if (ok) cand.saved = true;
+  return ok;
+}
+
+async function writePersistedThumb(pkey, data) {
+  let ok = false;
   try {
     const db = await openThumbDb();
-    if (!db) return;
+    if (!db) return false;
     const tx = db.transaction(['thumbs', 'meta'], 'readwrite');
     tx.objectStore('thumbs').put({ k: pkey, ...data });
     tx.objectStore('meta').put({ k: pkey, used: Date.now(), bytes: data.blob.size });
     await idbTransactionDone(tx);
+    ok = true;
   } catch (e) {
     // ディスクの空きが足りない等。このサムネイルを保存しないだけで、表示には影響させない
   }
   // 書き込みのたびに集計すると重いので、まとめて少し後に1回だけ容量を確かめる
   clearTimeout(thumbPruneTimer);
   thumbPruneTimer = setTimeout(pruneThumbStore, 5000);
+  return ok;
+}
+
+// 保存済みのサムネイルの「最後に使った日時」を今にする（手動で保存し直した時。容量の上限で先に消されないように）。
+// 容量の上限で消えていたものは、そのキーを返す（呼び出し側で書き込み直す）。保存場所を開けなければ null
+async function touchPersistedThumbs(pkeys) {
+  if (!pkeys.length) return [];
+  try {
+    const db = await openThumbDb();
+    if (!db) return null;
+    const tx = db.transaction(['thumbs', 'meta'], 'readwrite');
+    const now = Date.now();
+    const recs = await Promise.all(pkeys.map(k => idbRequest(tx.objectStore('thumbs').get(k))));
+    const missing = [];
+    recs.forEach((rec, i) => {
+      if (rec) tx.objectStore('meta').put({ k: pkeys[i], used: now, bytes: rec.blob ? rec.blob.size : 0 });
+      else missing.push(pkeys[i]);
+    });
+    await idbTransactionDone(tx);
+    return missing;
+  } catch (e) {
+    return null;
+  }
+}
+
+// 「ギャラリーのサムネイルを保存」：表示中（絞り込み後）のファイルのサムネイルを、自動保存の設定にかかわらず保存する
+async function saveGalleryThumbs() {
+  const db = await openThumbDb();
+  if (!db) return { unavailable: true };
+  thumbManualSaveNode = currentNode; // 作成中のものは、できあがった時点で保存する
+  const toWrite = [];
+  const alreadySaved = [];
+  let pending = 0;
+  for (const entry of filteredFiles) {
+    let file;
+    try { file = await resolveFile(entry); } catch (e) { continue; }
+    const cand = thumbSaveCandidates.get(cacheKey(file));
+    if (!cand) {
+      if (thumbLoadsPending.has(entry)) pending++;
+      continue; // 保存しない形式（SVG・GIF等）、フォルダのないファイル、サムネイルを作れなかったファイル
+    }
+    (cand.saved ? alreadySaved : toWrite).push(cand);
+  }
+  let saved = 0;
+  let failed = 0;
+  const missing = await touchPersistedThumbs(alreadySaved.map(c => c.pkey));
+  if (missing === null) {
+    failed += alreadySaved.length;
+  } else {
+    saved += alreadySaved.length - missing.length;
+    // 容量の上限で消えていたものは、もう一度書き込む
+    alreadySaved.filter(c => missing.includes(c.pkey)).forEach(c => { c.saved = false; toWrite.push(c); });
+  }
+  for (const cand of toWrite) {
+    let ok = false;
+    try { ok = await saveThumbCandidate(cand); } catch (e) { /* 失敗として数える */ }
+    if (ok) saved++; else failed++;
+  }
+  return { saved, failed, pending };
 }
 
 async function pruneThumbStore() {
@@ -3296,6 +3399,7 @@ async function clearThumbStore() {
   tx.objectStore('thumbs').clear();
   tx.objectStore('meta').clear();
   await idbTransactionDone(tx);
+  thumbSaveCandidates.forEach(cand => { cand.saved = false; }); // 手動保存で、もう一度書き込めるように
   return true;
 }
 
@@ -3305,6 +3409,8 @@ function restorePersistedThumb(key, rec, entry, item, filename) {
   const url = URL.createObjectURL(rec.blob);
   objectURLs.push(url);
   thumbCache.set(key, { url, dim: rec.dim, realType: rec.realType || null, icoCount: rec.icoCount, blob: rec.blob });
+  const { k: pkey, ...data } = rec;
+  thumbSaveCandidates.set(key, { pkey, data, saved: true });
   if (rec.duration) {
     if (isWmv(filename)) wmvDurationCache.set(key, rec.duration);
     else if (isAvi(filename)) aviDurationCache.set(key, rec.duration);
@@ -3462,7 +3568,7 @@ document.querySelectorAll('input[name="hoverPlay"]').forEach(radio => {
   });
 });
 
-// ── 設定：サムネイルの保存 ────────────────────────────────────────
+// ── 設定：サムネイルの自動保存 ────────────────────────────────────
 {
   const initRadio = document.querySelector(`input[name="thumbPersist"][value="${thumbPersistEnabled ? 'on' : 'off'}"]`);
   if (initRadio) initRadio.checked = true;
@@ -3596,6 +3702,7 @@ const ALL_CONVERT_FORMAT_LIST = [
   { value: '', labelKey: 'fmt.placeholder' },
   { value: 'zip', labelKey: 'fmt.zip' },
   { value: 'alt-json', labelKey: 'fmt.altJson' },
+  { value: 'save-thumbs', labelKey: 'fmt.saveThumbs' },
 ];
 const CONVERT_FORMAT_LISTS = {
   image: IMAGE_CONVERT_FORMAT_LIST,
@@ -4694,6 +4801,8 @@ function renderGallery({ preserveScroll = false } = {}) {
   // 開始前に打ち切られるので、フォルダ切り替え連打で積み重ならない
   galleryGeneration++;
   const myGeneration = galleryGeneration;
+  thumbLoadsPending.clear();
+  filteredFiles.forEach(f => thumbLoadsPending.add(f));
 
   const savedScrollTop = (layoutMode === 'tile' && preserveScroll) ? galleryWrap.scrollTop : 0;
 
@@ -4789,6 +4898,14 @@ function renderGallery({ preserveScroll = false } = {}) {
 }
 
 async function loadThumb(entry, item, loading, generation) {
+  try {
+    await loadThumbBody(entry, item, loading, generation);
+  } finally {
+    if (generation === galleryGeneration) thumbLoadsPending.delete(entry);
+  }
+}
+
+async function loadThumbBody(entry, item, loading, generation) {
   if (generation !== galleryGeneration) return; // 開始前に世代が古くなっていたら何もしない
   try {
     const file = await resolveFile(entry);
@@ -4846,7 +4963,7 @@ async function loadThumb(entry, item, loading, generation) {
         thumbCache.set(key, { url, dim, realType: null });
         const ratio = fastDims.width / fastDims.height;
         if (aspectRatioCache.get(file.name) !== ratio) { aspectRatioCache.set(file.name, ratio); scheduleRelayout(); }
-        thumbPersistPut(pkey, { blob, dim, ratio });
+        thumbPersistPut(key, pkey, { blob, dim, ratio });
         return;
       } catch (e) { /* 失敗時は低速パスにフォールバック */ }
     }
@@ -4903,11 +5020,9 @@ async function loadThumb(entry, item, loading, generation) {
         scheduleRelayout();
         // HEICとTIFFはデコードが重いので、縮小したものを保存しておく。
         // それ以外（SVG・GIF等）は元のファイルをそのまま表示していて軽いため、保存しない
-        if (pkey && thumbPersistEnabled && (isHeic(file.name) || isTiff(file.name))) {
+        if (pkey && (isHeic(file.name) || isTiff(file.name))) {
           const dims = { width: img.naturalWidth, height: img.naturalHeight };
-          createFastThumbBlob(img, dims)
-            .then(blob => thumbPersistPut(pkey, { blob, dim, ratio: dims.width / dims.height, realType }))
-            .catch(() => {});
+          thumbPersistPut(key, pkey, { dim, ratio: dims.width / dims.height, realType }, () => createFastThumbBlob(img, dims));
         }
       }
     };
@@ -4984,7 +5099,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
     if (key) thumbCache.set(key, { url: thumbUrl, dim });
     const pdfR = viewport.width / viewport.height;
     if (aspectRatioCache.get(file.name) !== pdfR) { aspectRatioCache.set(file.name, pdfR); scheduleRelayout(); }
-    thumbPersistPut(pkey, { blob: thumbBlob, dim, ratio: pdfR });
+    thumbPersistPut(key, pkey, { blob: thumbBlob, dim, ratio: pdfR });
     const img = document.createElement('img');
     img.alt = file.name;
     img.onload = () => {
@@ -5053,7 +5168,7 @@ async function loadWmvThumb(file, item, loading, key, generation, pkey) {
     if (key) thumbCache.set(key, { url, dim });
     const ratio = width && height ? width / height : 0;
     if (ratio && aspectRatioCache.get(file.name) !== ratio) { aspectRatioCache.set(file.name, ratio); scheduleRelayout(); }
-    thumbPersistPut(pkey, { blob: frameBlob, dim, ratio, duration });
+    thumbPersistPut(key, pkey, { blob: frameBlob, dim, ratio, duration });
   } catch (e) {
     if (generation !== galleryGeneration) return;
     // サムネイルが作れなくてもライトボックスからは変換して見られるので、
@@ -5114,7 +5229,7 @@ async function loadAviThumb(file, item, loading, key, generation, pkey) {
     if (key) thumbCache.set(key, { url, dim });
     const ratio = width && height ? width / height : 0;
     if (ratio && aspectRatioCache.get(file.name) !== ratio) { aspectRatioCache.set(file.name, ratio); scheduleRelayout(); }
-    thumbPersistPut(pkey, { blob: frameBlob, dim, ratio, duration });
+    thumbPersistPut(key, pkey, { blob: frameBlob, dim, ratio, duration });
   } catch (e) {
     if (generation !== galleryGeneration) return;
     // サムネイルが作れなくてもライトボックスからは変換して見られるので、
@@ -5158,7 +5273,7 @@ async function loadMkvThumb(file, item, loading, key, generation, entry, pkey) {
     if (key) thumbCache.set(key, { url, dim, blob });
     const ratio = width && height ? width / height : 0;
     if (ratio && aspectRatioCache.get(file.name) !== ratio) { aspectRatioCache.set(file.name, ratio); scheduleRelayout(); }
-    thumbPersistPut(pkey, { blob, dim, ratio, duration, needsConvert: !!needsConvert });
+    thumbPersistPut(key, pkey, { blob, dim, ratio, duration, needsConvert: !!needsConvert });
   } catch (e) {
     if (generation !== galleryGeneration) return;
     // 映像トラックが無い、またはブラウザがコーデックをデコードできない(例: 古いMPEG-4 Part 2/mp4v)場合。
@@ -5227,7 +5342,7 @@ async function loadVideoThumb(file, item, loading, key, generation, entry, pkey)
     if (key) thumbCache.set(key, { url: thumbUrl, dim, blob });
     const vr = width && height ? width / height : 0;
     if (vr && aspectRatioCache.get(file.name) !== vr) { aspectRatioCache.set(file.name, vr); scheduleRelayout(); }
-    thumbPersistPut(pkey, { blob, dim, ratio: vr });
+    thumbPersistPut(key, pkey, { blob, dim, ratio: vr });
   } catch (e) {
     if (generation !== galleryGeneration) return;
     // ZIPエクスポート時、M4V→MP4のような「実体に合わせた拡張子への変更」を見送るために記録しておく
@@ -7797,6 +7912,26 @@ document.getElementById('bulkConvertDownload').addEventListener('click', async (
     }
     const exportName = (currentNode && currentNode.name) || 'export';
     await downloadAsZip(entries, `${exportName}.zip`);
+    return;
+  }
+
+  // 「ギャラリーのサムネイルを保存」: ダウンロードはせず、表示中のサムネイルをこのブラウザに保存する
+  if (fmt === 'save-thumbs') {
+    errEl.textContent = '';
+    const r = await saveGalleryThumbs();
+    if (r.unavailable) {
+      errEl.textContent = t('tc.unavailable');
+      return;
+    }
+    if (!r.saved && !r.failed && !r.pending) {
+      errEl.textContent = t('ts.none');
+      return;
+    }
+    const parts = [];
+    if (r.saved) parts.push(tf('ts.saved', { n: r.saved.toLocaleString() }));
+    if (r.failed) parts.push(tf('ts.failed', { n: r.failed.toLocaleString() }));
+    if (r.pending) parts.push(tf('ts.pending', { n: r.pending.toLocaleString() }));
+    errEl.textContent = parts.join(lang === 'ja' ? '' : ' '); // 日本語は文末の「。」で区切れるので空白を入れない
     return;
   }
 
