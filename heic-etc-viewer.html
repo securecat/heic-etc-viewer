@@ -3505,6 +3505,8 @@ document.getElementById('btnSettingsInfo').addEventListener('click', () => {
   thumbStoreStatus.textContent = ''; // 前回開いた時の削除結果は、開き直した時点で消す
   updateThumbStoreUsage();
   infoDialog.showModal();
+  // 閉じている間（display: none）は scrollTop を変えても効かないため、表示してから先頭に戻す
+  document.getElementById('panelSettings').scrollTop = 0;
 });
 document.getElementById('infoDialogClose').addEventListener('click', () => infoDialog.close());
 
