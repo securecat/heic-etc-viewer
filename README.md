@@ -91,11 +91,15 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.33.1] - 2026-11-29
+### [3.34.0] - 2026-11-29
 
-#### Changed
+#### Added
 
-- When rotating and saving a video of 2 GB or more fails, the message now says that videos of that size can be too large to rotate and save in the browser. Previously, it only said that the conversion failed
+- "Storage limit" under "Auto-save thumbnails" in the Settings tab, to choose how much space saved thumbnails can use: 1, 2, 4, or 8 GB (4 GB by default). Previously, the limit was fixed at 1 GB. Lowering the limit deletes the excess right away, starting with the thumbnails unused for the longest time
+
+#### Fixed
+
+- The Settings tab of the "Settings & Information" dialog now shows from the top each time the dialog is opened. Previously, it kept the scroll position from the last time
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -194,11 +198,15 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.33.1] - 2026-11-29
+### [3.34.0] - 2026-11-29
 
-#### 変更
+#### 追加
 
-- 2GB以上の動画の回転保存に失敗した時、その大きさの動画はブラウザでは大きすぎて回転保存できないことがある旨を表示するように。これまでは、変換に失敗したことだけを表示していた
+- 設定タブの「サムネイルの自動保存」に「保存する容量の上限」を追加。保存したサムネイルが使える容量を、1・2・4・8GBから選べる（初期値は4GB）。これまでは1GBに固定だった。上限を下げると、超えた分を、長く使っていないサムネイルからすぐに削除する
+
+#### 修正
+
+- 「設定と情報」ダイアログを開くたびに、設定タブを先頭から表示するように。これまでは、前回スクロールした位置のままだった
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
