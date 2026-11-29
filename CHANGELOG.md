@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.34.1] - 2026-11-29
+
+### Changed
+
+- Saved thumbnails now show faster in folders with many files. They are read in bulk and shown before the thumbnails that still need to be created. Previously, saved thumbnails waited in the same queue as the ones being created, so they were read one at a time
+
 ## [3.34.0] - 2026-11-29
 
 ### Added
@@ -827,6 +833,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.34.1] - 2026-11-29
+
+### 変更
+
+- ファイルの多いフォルダで、保存済みのサムネイルを速く表示するように。まとめて読み出し、これから作るサムネイルより先に表示する。これまでは、作るサムネイルと同じ順番待ちの列に並び、1件ずつ読み出していた
 
 ## [3.34.0] - 2026-11-29
 
