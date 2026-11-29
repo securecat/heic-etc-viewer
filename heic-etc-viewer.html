@@ -994,8 +994,9 @@ input[type="range"]::-webkit-slider-thumb {
   margin: 0 0 8px;
 }
 .settings-select { font-size: 16px; }
-/* 削除できなかった・対象がなかった時。色は .convert-error と揃える（#222 の上で約7:1） */
-.settings-fieldset .thumb-store-status.is-error { color: #FF8A8A; }
+/* 削除できなかった・対象がなかった時。色は .convert-error と揃える（#222 の上で約7:1）。
+   #infoDialog p の色指定より優先させるため、IDから指定する */
+#infoDialog .thumb-store-status.is-error { color: #FF8A8A; }
 .thumb-store-actions {
   display: flex;
   flex-wrap: wrap;
