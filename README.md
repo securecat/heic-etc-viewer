@@ -88,15 +88,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.36.2] - 2026-11-30
+### [3.36.3] - 2026-12-01
 
-#### Changed
+#### Fixed
 
-- Text buttons, such as the buttons in the Settings dialog, now turn a lighter gray when the pointer is over them, the same gray as the other gray buttons. Previously, the color barely changed
-
-#### Removed
-
-- The empty captions track of the lightbox video. It had no captions
+- Lightbox shortcut keys (L, R, Z, C, 1) no longer work when pressed together with Ctrl, Alt, or Meta. Previously, for example, copying text with Ctrl+C also toggled the checker background
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -192,15 +188,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.36.2] - 2026-11-30
+### [3.36.3] - 2026-12-01
 
-#### 変更
+#### 修正
 
-- 設定ダイアログのボタンなど、文字のボタンにポインターを乗せた時、ほかの灰色のボタンと同じ明るい灰色になるように。これまでは、色がほとんど変わらなかった
-
-#### 削除
-
-- ライトボックスの動画の、中身のない字幕トラック。字幕は入っていなかった
+- ライトボックスのショートカットキー（L・R・Z・C・1）を、Ctrl・Alt・Meta と一緒に押した時は反応しないように。これまでは、例えば Ctrl+C で文字列をコピーすると、市松模様背景も切り替わっていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

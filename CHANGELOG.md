@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.36.3] - 2026-12-01
+
+### Fixed
+
+- Lightbox shortcut keys (L, R, Z, C, 1) no longer work when pressed together with Ctrl, Alt, or Meta. Previously, for example, copying text with Ctrl+C also toggled the checker background
+
 ## [3.36.2] - 2026-11-30
 
 ### Changed
@@ -876,6 +882,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.36.3] - 2026-12-01
+
+### 修正
+
+- ライトボックスのショートカットキー（L・R・Z・C・1）を、Ctrl・Alt・Meta と一緒に押した時は反応しないように。これまでは、例えば Ctrl+C で文字列をコピーすると、市松模様背景も切り替わっていた
 
 ## [3.36.2] - 2026-11-30
 
