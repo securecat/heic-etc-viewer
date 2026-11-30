@@ -8329,6 +8329,11 @@ function clearBulkConvertError() {
   document.getElementById('bulkConvertError').textContent = '';
 }
 document.getElementById('btnReload').addEventListener('click', clearBulkConvertError);
+// 別のウィンドウ・アプリへ移った時も、注視が離れたので結果のメッセージを消す。
+// ただし代替テキストの一括生成中は、進捗の表示なので消さない
+window.addEventListener('blur', () => {
+  if (!altBusy) clearBulkConvertError();
+});
 
 // ── 初期化: 保存済み（またはブラウザ言語から判定した）言語をUI全体に適用 ──
 applyI18n();
