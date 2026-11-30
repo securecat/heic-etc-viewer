@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.36.4] - 2026-12-01
+
+### Changed
+
+- The message next to the convert menu at the top, such as the one saying that gallery thumbnails were saved, is now also cleared when you switch to another window or app. While alt text is being generated, the progress shown there stays. Previously, it stayed when you switched to another window or app
+
 ## [3.36.3] - 2026-12-01
 
 ### Fixed
@@ -882,6 +888,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.36.4] - 2026-12-01
+
+### 変更
+
+- 上の変換メニューの横に出るメッセージ（ギャラリーのサムネイルを保存した時のメッセージなど）を、別のウィンドウやアプリに切り替えた時にも消すように。代替テキストの生成中は、そこに出ている進捗は消さない。これまでは、別のウィンドウやアプリに切り替えても残っていた
 
 ## [3.36.3] - 2026-12-01
 

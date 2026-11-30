@@ -88,11 +88,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.36.3] - 2026-12-01
+### [3.36.4] - 2026-12-01
 
-#### Fixed
+#### Changed
 
-- Lightbox shortcut keys (L, R, Z, C, 1) no longer work when pressed together with Ctrl, Alt, or the Windows key (the Command key on Mac). Previously, for example, copying text with Ctrl+C also toggled the checker background
+- The message next to the convert menu at the top, such as the one saying that gallery thumbnails were saved, is now also cleared when you switch to another window or app. While alt text is being generated, the progress shown there stays. Previously, it stayed when you switched to another window or app
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -188,11 +188,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.36.3] - 2026-12-01
+### [3.36.4] - 2026-12-01
 
-#### 修正
+#### 変更
 
-- ライトボックスのショートカットキー（L・R・Z・C・1）を、Ctrl・Alt・Windows キー（Mac では Command キー）と一緒に押した時は反応しないように。これまでは、例えば Ctrl+C で文字列をコピーすると、市松模様背景も切り替わっていた
+- 上の変換メニューの横に出るメッセージ（ギャラリーのサムネイルを保存した時のメッセージなど）を、別のウィンドウやアプリに切り替えた時にも消すように。代替テキストの生成中は、そこに出ている進捗は消さない。これまでは、別のウィンドウやアプリに切り替えても残っていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
