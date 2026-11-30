@@ -92,7 +92,7 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 #### Fixed
 
-- Lightbox shortcut keys (L, R, Z, C, 1) no longer work when pressed together with Ctrl, Alt, or Meta. Previously, for example, copying text with Ctrl+C also toggled the checker background
+- Lightbox shortcut keys (L, R, Z, C, 1) no longer work when pressed together with Ctrl, Alt, or the Windows key (the Command key on Mac). Previously, for example, copying text with Ctrl+C also toggled the checker background
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -192,7 +192,7 @@ python -m http.server 8080
 
 #### 修正
 
-- ライトボックスのショートカットキー（L・R・Z・C・1）を、Ctrl・Alt・Meta と一緒に押した時は反応しないように。これまでは、例えば Ctrl+C で文字列をコピーすると、市松模様背景も切り替わっていた
+- ライトボックスのショートカットキー（L・R・Z・C・1）を、Ctrl・Alt・Windows キー（Mac では Command キー）と一緒に押した時は反応しないように。これまでは、例えば Ctrl+C で文字列をコピーすると、市松模様背景も切り替わっていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
