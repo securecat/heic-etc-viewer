@@ -6204,12 +6204,14 @@ document.addEventListener('keydown', async e => {
   if (e.key === 'ArrowRight') { e.preventDefault(); await stepLightbox(1); }
   // 以降の1文字キーショートカットは設定で無効化できる（支援技術のキー操作との競合対策）
   if (!lbShortcutsEnabled) return;
+  // Ctrl・Alt・Meta と一緒の時は無視する（Ctrl+C のコピーや Ctrl+Z などのブラウザ・OS の操作で発動させないため）
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   // L/C/R は対応するボタンが表示されている（＝そのファイル種別で意味がある）時のみ動作
   if (e.key === 'l' || e.key === 'L') {
     if (lbLoopBtn.style.display !== 'none') lbLoopBtn.click();
     return;
   }
-  if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+  if (e.key === 's' || e.key === 'S') {
     if (!lbStarBtn.hidden) lbStarBtn.click();
     return;
   }

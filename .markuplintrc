@@ -11,6 +11,14 @@
       "rules": {
         "require-attr": false
       }
+    },
+    {
+      // ライトボックスの動画はユーザー自身のファイルを再生するもので、こちらで字幕を用意できない。
+      // 中身のない <track> を置いて字幕があるように見せるより、この要素だけ <track> の要求を止める
+      "selector": "#lbVideo",
+      "rules": {
+        "require-element": false
+      }
     }
   ]
 }
