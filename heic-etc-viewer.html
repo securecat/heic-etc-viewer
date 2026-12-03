@@ -2209,9 +2209,13 @@ function readWebpDims(b) {
   }
   return null;
 }
+// JPEGのSOFにある縦横は、EXIFの向き（Orientation）を反映する前の、保存されたままの値。
+// createImageBitmap・img は向きを反映して表示するので、向きが 5〜8（90度回転）の時は縦横を入れ替えて返す
+// （iPhone等の縦向き写真がこれに当たる。入れ替えないと、サイズ表示とタイルの比率が横長になってしまう）
 function readJpegDims(b) {
   if (!(b[0]===0xFF && b[1]===0xD8)) return null;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let orientation = 1;
   let offset = 2;
   while (offset + 4 <= b.length) {
     if (b[offset] !== 0xFF) { offset++; continue; }
@@ -2222,14 +2226,42 @@ function readJpegDims(b) {
     if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue; // ペイロード無しマーカー
     if (offset + 2 > b.length) break;
     const segLen = dv.getUint16(offset);
+    // APP1（Exif）。SOFより前に置かれる
+    if (marker === 0xE1 && orientation === 1) {
+      orientation = readExifOrientation(b, offset + 2, Math.min(offset + segLen, b.length));
+    }
     const isSOF = marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC;
     if (isSOF) {
       if (offset + 7 > b.length) return null;
-      return { height: dv.getUint16(offset+3), width: dv.getUint16(offset+5) };
+      const height = dv.getUint16(offset+3), width = dv.getUint16(offset+5);
+      return orientation >= 5 ? { width: height, height: width } : { width, height };
     }
     offset += segLen;
   }
   return null;
+}
+// APP1の中身（start〜end）が Exif なら、IFD0 の Orientation（タグ 0x0112）を返す。読めなければ 1（回転なし）
+function readExifOrientation(b, start, end) {
+  // "Exif\0\0" の後に TIFF ヘッダー（II/MM、42、IFD0までのオフセット）が続く
+  if (end - start < 14) return 1;
+  if (!(b[start]===0x45 && b[start+1]===0x78 && b[start+2]===0x69 && b[start+3]===0x66 && b[start+4]===0 && b[start+5]===0)) return 1;
+  const tiff = start + 6;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const little = b[tiff] === 0x49 && b[tiff+1] === 0x49;
+  if (!little && !(b[tiff] === 0x4D && b[tiff+1] === 0x4D)) return 1;
+  if (dv.getUint16(tiff + 2, little) !== 42) return 1;
+  const ifd = tiff + dv.getUint32(tiff + 4, little);
+  if (ifd + 2 > end) return 1;
+  const count = dv.getUint16(ifd, little);
+  for (let i = 0; i < count; i++) {
+    const e = ifd + 2 + i * 12;
+    if (e + 12 > end) return 1;
+    if (dv.getUint16(e, little) === 0x0112) {
+      const v = dv.getUint16(e + 8, little); // SHORT の値は、値欄の先頭2バイトに入る
+      return v >= 1 && v <= 8 ? v : 1;
+    }
+  }
+  return 1;
 }
 
 // createImageBitmapのresizeオプションで最初から縮小デコードし、フルデコードのコストを避ける
