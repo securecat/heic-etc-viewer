@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.36.6] - 2026-12-05
+
+### Fixed
+
+- In the lightbox, the zoomed area of an image or video can be moved by dragging again. Previously, in recent versions of Chrome, dragging did nothing
+
 ## [3.36.5] - 2026-12-04
 
 ### Fixed
@@ -894,6 +900,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.36.6] - 2026-12-05
+
+### 修正
+
+- ライトボックスで、画像・動画を拡大した表示を、再びドラッグで動かせるように。これまでは、最近の Chrome ではドラッグしても何も起きなかった
 
 ## [3.36.5] - 2026-12-04
 

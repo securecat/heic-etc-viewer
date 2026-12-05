@@ -88,11 +88,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.36.5] - 2026-12-04
+### [3.36.6] - 2026-12-05
 
 #### Fixed
 
-- In the gallery, JPEG photos taken in portrait orientation (such as with smartphones and cameras) are now shown with their portrait size and shape. Previously, the size shown under the thumbnail was the landscape one, and in the tile view the photo got a landscape tile that cut off its top and bottom. Thumbnails of such photos that were already saved keep the landscape size and shape; to correct them, press "Delete thumbnails of this gallery" in the Settings tab in that gallery, then save the thumbnails again
+- In the lightbox, the zoomed area of an image or video can be moved by dragging again. Previously, in recent versions of Chrome, dragging did nothing
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -188,11 +188,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.36.5] - 2026-12-04
+### [3.36.6] - 2026-12-05
 
 #### 修正
 
-- ギャラリーで、（スマホやカメラで）縦向きに撮った JPEG の写真を、縦長のサイズと形で表示するように。これまでは、サムネイルの下のサイズが横長の数字になり、タイル表示では横長の枠に入って写真の上下が切れていた。すでに保存してあるこうした写真のサムネイルは、横長のサイズと形のまま残る。直すには、そのギャラリーで設定タブの「このギャラリーのサムネイルを削除」を押してから、サムネイルを保存し直す
+- ライトボックスで、画像・動画を拡大した表示を、再びドラッグで動かせるように。これまでは、最近の Chrome ではドラッグしても何も起きなかった
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
