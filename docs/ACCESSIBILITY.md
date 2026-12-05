@@ -13,16 +13,16 @@ For the UI, we target WCAG 2.2 Level AA, and we treat it as a minimum, not a cei
 
 ## Supported Environments
 
-- Browser: tested on Google Chrome and Microsoft Edge (desktop). Bookmarks rely on the File System Access API, and AI alt text on Chrome's built-in AI, so they are not available in every browser
+- Browser: tested on Google Chrome and Microsoft Edge (desktop)
 - Operating systems: tested on Windows
 - Screen readers: tested with NVDA on Windows
-- All features can be operated with a keyboard alone, except the divider in comparison views (see [Known Limitations](#known-limitations))
 
 ## Known Limitations
 
 - **The divider in comparison views can only be moved with a mouse.** In image diff view (opening a folder that contains two subfolders with matching filenames) and in the before/after preview of lossy conversions, the divider follows the mouse pointer, and clicking pins it in place. There is no keyboard equivalent.
   - Workaround: For image diff, open each subfolder on its own to view the two versions one at a time. The conversion preview is optional; you can convert and download without it.
 - **Images are announced only by their file name.** You can generate alt text with the "Generate alt text" button in the lightbox, but it requires Chrome's built-in AI (Prompt API / Gemini Nano), which is available only in Chrome on supported devices.
+- **Some features are not available in every browser.** Bookmarks rely on the File System Access API, and AI alt text on Chrome's built-in AI.
 - **Subtitles and captions in videos are not shown.**
 - **The UI has a dark theme only.** It does not follow your operating system's light/dark setting.
 - **Key names in the Guide are shown smaller than the body text.** In the keyboard operation section of the Guide tab, key names such as Tab and Enter have a border so that they look like keyboard keys, and are shown at 13px so that they fit within the line. They are all short names made of letters, numbers, and symbols. Zooming in with the browser enlarges them along with the rest of the text.
@@ -103,16 +103,16 @@ UIは WCAG 2.2 のレベル AA を目標とし、これを上限ではなく下�
 
 ## 対応している環境
 
-- ブラウザ：Google Chrome、Microsoft Edge（いずれもデスクトップ版）で動作を確認済み。ブックマークは File System Access API を、AIによる代替テキストは Chrome 内蔵のAIを使うため、すべてのブラウザで使えるわけではありません
+- ブラウザ：Google Chrome、Microsoft Edge（いずれもデスクトップ版）で動作を確認済み
 - OS：Windows で動作を確認済み
 - スクリーンリーダー：Windows の NVDA で読み上げを確認済み
-- 比較表示の境界線を除き、すべての機能をキーボードだけで操作できます（[既知の制限](#既知の制限)を参照）
 
 ## 既知の制限
 
 - **比較表示の境界線は、マウスでしか動かせません。** 画像のDiff表示（同じファイル名を持つ2つのサブフォルダを含むフォルダを開いたとき）と、非可逆変換の変換前後のプレビューでは、境界線がマウスポインターに追従し、クリックでその位置に固定されます。キーボードで同じことをする手段はありません。
   - 回避策：画像のDiff表示は、サブフォルダを1つずつ開けば、2つのバージョンを1枚ずつ見られます。変換前後のプレビューは任意で、プレビューしなくても変換・ダウンロードできます。
 - **画像は、ファイル名だけが読み上げられます。** ライトボックスの「代替テキストを生成」ボタンで代替テキストを生成できますが、Chrome 内蔵のAI（Prompt API / Gemini Nano）が必要なため、対応した端末の Chrome でしか使えません。
+- **一部の機能は、すべてのブラウザでは使えません。** ブックマークは File System Access API を、AIによる代替テキストは Chrome 内蔵のAIを使います。
 - **動画の字幕は表示されません。**
 - **UIはダークテーマのみです。** OSのライト／ダークの設定には追従しません。
 - **ガイドのキー名は、本文より小さく表示されます。** ガイドタブのキーボード操作の説明では、Tab や Enter などのキー名をキーボードのキーに見えるよう枠で囲み、行の中に収まるよう 13px で表示しています。どれも英数字と記号だけの短い名前です。ブラウザで拡大すると、ほかの文字と一緒に大きくなります。
