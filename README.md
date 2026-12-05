@@ -92,7 +92,7 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 #### Fixed
 
-- In the lightbox, the zoomed area of an image or video can be moved by dragging again. Previously, in recent versions of Chrome, dragging did nothing
+- When an image or video was zoomed in the lightbox, dragging did not move the area shown. This started after a Chrome update
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -192,7 +192,7 @@ python -m http.server 8080
 
 #### 修正
 
-- ライトボックスで、画像・動画を拡大した表示を、再びドラッグで動かせるように。これまでは、最近の Chrome ではドラッグしても何も起きなかった
+- ライトボックスで画像・動画を拡大した時に、表示している範囲をドラッグで動かせない問題を修正。Chrome の更新後に起きるようになっていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
