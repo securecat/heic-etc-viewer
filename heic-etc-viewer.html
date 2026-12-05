@@ -6716,6 +6716,9 @@ function applyZoom(media, originX, originY, clipW, clipH, headerH) {
   container.addEventListener('pointerup', onZoomPanEnd);
   container.addEventListener('pointercancel', onZoomPanEnd);
   container.addEventListener('keydown', onZoomPanKey);
+  // 中身（canvas・img）のネイティブなドラッグ＆ドロップが始まると、ポインター操作がキャンセルされて
+  // ズーム箇所の移動が止まってしまう。Chrome は canvas も掴めるようになったため、中で始まるものはすべて止める
+  container.addEventListener('dragstart', e => e.preventDefault());
 
   if (media.tagName === 'VIDEO') {
     // 動画: canvasに毎フレーム元動画から切り出し描画（遅延ゼロ）
@@ -6723,6 +6726,7 @@ function applyZoom(media, originX, originY, clipW, clipH, headerH) {
     dispCanvas.width  = dispW;
     dispCanvas.height = dispH;
     dispCanvas.style.cssText = 'display:block;width:100%;height:100%;';
+    dispCanvas.draggable = false; // 画像と同じく、ネイティブなドラッグ＆ドロップがズーム箇所の移動を横取りしないように
     container.appendChild(dispCanvas);
     insertZoomContainer(container);
 
