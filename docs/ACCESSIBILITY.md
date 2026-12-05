@@ -1,6 +1,6 @@
 # Accessibility
 
-Last updated: 2026-11-26
+Last updated: 2026-12-05
 
 ## Priorities and Goals
 
@@ -13,9 +13,9 @@ For the UI, we target WCAG 2.2 Level AA, and we treat it as a minimum, not a cei
 
 ## Supported Environments
 
-- Browser: tested on Google Chrome and Microsoft Edge (desktop). We have not yet tested other browsers, such as Firefox and Safari. Bookmarks rely on the File System Access API, and AI alt text on Chrome's built-in AI, so they are not available in every browser
-- Operating systems: tested on Windows. We have not yet tested macOS or other operating systems
-- Screen readers: tested with NVDA on Windows. We have not yet tested other screen readers, including VoiceOver on macOS
+- Browser: tested on Google Chrome and Microsoft Edge (desktop). Bookmarks rely on the File System Access API, and AI alt text on Chrome's built-in AI, so they are not available in every browser
+- Operating systems: tested on Windows
+- Screen readers: tested with NVDA on Windows
 - All features can be operated with a keyboard alone, except the divider in comparison views (see [Known Limitations](#known-limitations))
 
 ## Known Limitations
@@ -90,7 +90,7 @@ Suggestions about this statement or our approach to accessibility are also welco
 
 # アクセシビリティ
 
-最終更新：2026-11-26
+最終更新：2026-12-05
 
 ## 優先事項と目標
 
@@ -103,9 +103,9 @@ UIは WCAG 2.2 のレベル AA を目標とし、これを上限ではなく下�
 
 ## 対応している環境
 
-- ブラウザ：Google Chrome、Microsoft Edge（いずれもデスクトップ版）で動作を確認済み。Firefox や Safari など、ほかのブラウザではまだ試していません。ブックマークは File System Access API を、AIによる代替テキストは Chrome 内蔵のAIを使うため、すべてのブラウザで使えるわけではありません
-- OS：Windows で動作を確認済み。macOS など、ほかのOSではまだ試していません
-- スクリーンリーダー：Windows の NVDA で読み上げを確認済み。macOS の VoiceOver など、ほかのスクリーンリーダーではまだ試していません
+- ブラウザ：Google Chrome、Microsoft Edge（いずれもデスクトップ版）で動作を確認済み。ブックマークは File System Access API を、AIによる代替テキストは Chrome 内蔵のAIを使うため、すべてのブラウザで使えるわけではありません
+- OS：Windows で動作を確認済み
+- スクリーンリーダー：Windows の NVDA で読み上げを確認済み
 - 比較表示の境界線を除き、すべての機能をキーボードだけで操作できます（[既知の制限](#既知の制限)を参照）
 
 ## 既知の制限
