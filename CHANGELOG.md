@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- When an image or video was zoomed in the lightbox, dragging did not move the area shown. This started after a Chrome update
+- When an image or video was zoomed in the lightbox, dragging did not move the area shown. This happened because recent versions of Chrome changed how canvas elements behave
 
 ## [3.36.5] - 2026-12-04
 
@@ -905,7 +905,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### 修正
 
-- ライトボックスで画像・動画を拡大した時に、表示している範囲をドラッグで動かせない問題を修正。Chrome の更新後に起きるようになっていた
+- ライトボックスで画像・動画を拡大した時に、表示している範囲をドラッグで動かせない問題を修正。最近の Chrome から canvas の仕様が変わったため、この問題が起きていた
 
 ## [3.36.5] - 2026-12-04
 
