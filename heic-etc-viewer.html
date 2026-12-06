@@ -15,7 +15,8 @@
   --bg-drop: #1e2230;
   --text: #e4e4e4;
   --text-muted: #949494;
-  --border: #767676;
+  --border: #767676; /* 装飾的な区切り線用。ボタンなどUI部品の境界には使わない（--btn-border を使う） */
+  --btn-border: #fff; /* ボタンの境界線（.btn-icon・.lb-close と同じ白） */
   --border-hover: rgba(255,255,255,0.18);
   --accent: #699EFF;
   --accent-hover: #2D4EC1;
@@ -63,7 +64,7 @@ body {
 .btn {
   /* 背景・ボーダーとも不透過にする（透過だと下地次第でコントラスト比を確保できないため） */
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--btn-border);
   color: var(--text);
   border-radius: var(--radius);
   padding: 5px 10px;
@@ -78,6 +79,7 @@ body {
 }
 .btn:hover { background: #6c6c6c; } /* .btn-icon 等と揃える。通常時の #222 とはっきり区別できるように */
 .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+dialog .btn { font-size: 16px; } /* ダイアログ内は本文と同じく日本語の最小サイズにする */
 .btn.primary { background: #4D6EE1; border-color: #002181; color: #fff; }
 .btn.primary:hover, .btn.primary:active { background: var(--accent-hover); }
 .btn-icon {
@@ -1143,9 +1145,6 @@ input[type="range"]::-webkit-slider-thumb {
   gap: 12px;
   margin-top: 18px;
 }
-/* .btn 既定の境界線（--border）は区切り線と共用の色で、同じ #222 の上では薄く見えるため、
-   隣の閉じるボタン（.btn-icon）と同じ白にする。文字も日本語の最小サイズ 16px にそろえる */
-.file-info-copy .btn { border-color: #fff; font-size: 16px; }
 .file-info-copied { font-size: 16px; } /* 色は成功の通知と共通（.is-success の規則で指定） */
 #fileInfoDialog h3 {
   font-size: 16px; /* 日本語の最小フォントサイズは16px */
