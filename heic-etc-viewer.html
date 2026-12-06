@@ -1143,6 +1143,9 @@ input[type="range"]::-webkit-slider-thumb {
   gap: 12px;
   margin-top: 18px;
 }
+/* .btn 既定の境界線（--border）は区切り線と共用の色で、同じ #222 の上では薄く見えるため、
+   隣の閉じるボタン（.btn-icon）と同じ白にする。文字も日本語の最小サイズ 16px にそろえる */
+.file-info-copy .btn { border-color: #fff; font-size: 16px; }
 .file-info-copied { font-size: 16px; } /* 色は成功の通知と共通（.is-success の規則で指定） */
 #fileInfoDialog h3 {
   font-size: 16px; /* 日本語の最小フォントサイズは16px */
