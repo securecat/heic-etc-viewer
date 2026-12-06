@@ -6734,6 +6734,7 @@ const lbInfoBtn      = document.getElementById('lbInfoBtn');
 const fileInfoScroll = document.querySelector('.file-info-scroll');
 const fileInfoCopied = document.getElementById('fileInfoCopied');
 let fileInfoJson = null; // 表示中の内容（コピーボタン用）
+let fileInfoResumeVideo = false; // 開いた時に止めた動画を、閉じた時に再開するか
 // EXIFの欄を常に出す形式（無ければ「ありません」と書く）と、EXIFがある時だけ出す形式
 const EXIF_ALWAYS_EXTS   = ['jpg', 'jpeg', 'jfif', 'heic', 'heif', 'tiff', 'tif'];
 const EXIF_OPTIONAL_EXTS = ['png', 'webp', 'avif'];
@@ -6816,14 +6817,21 @@ async function openFileInfo() {
     appendFileInfoSection('fileInfoExifH', t('fi.exif'), exifRows, t('fi.noExif'));
     fileInfoJson[t('fi.exif')] = Object.fromEntries(exifRows);
   }
-  // 情報を見ている間に動画が先へ進まないよう止める（閉じても自動では再開しない）
-  if (document.getElementById('lbVideoWrap').style.display !== 'none') lbVideo.pause();
+  // 情報を見ている間に動画が先へ進まないよう止める。閉じた時は、開く前に再生中だった場合だけ再開する
+  fileInfoResumeVideo = document.getElementById('lbVideoWrap').style.display !== 'none' && !lbVideo.paused;
+  if (fileInfoResumeVideo) lbVideo.pause();
   fileInfoDialog.showModal();
   // 閉じている間（display: none）は scrollTop を変えても効かないため、表示してから先頭に戻す
   fileInfoScroll.scrollTop = 0;
 }
 lbInfoBtn.addEventListener('click', openFileInfo);
 document.getElementById('fileInfoClose').addEventListener('click', () => fileInfoDialog.close());
+// ✕ でも Esc でも閉じた時に来る close イベントで再開する
+fileInfoDialog.addEventListener('close', () => {
+  if (!fileInfoResumeVideo) return;
+  fileInfoResumeVideo = false;
+  document.getElementById('lbVideo').play().catch(() => {});
+});
 document.getElementById('fileInfoCopy').addEventListener('click', async () => {
   if (!fileInfoJson) return;
   try {
