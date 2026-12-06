@@ -1104,6 +1104,56 @@ input[type="range"]::-webkit-slider-thumb {
 .bookmark-picked-name { font-size: 16px; color: var(--text); min-height: 1.4em; }
 .bookmark-add-error { font-size: 16px; color: #FF8A8A; min-height: 1.4em; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ── ファイル情報ダイアログ ── */
+/* ダイアログ全体をスクロールさせ、見出し行だけ上に留める。閉じるボタンにフォーカスがあっても
+   矢印キー・PageDown でそのまま本文をスクロールできるように（本文だけのスクロール領域にしない） */
+#fileInfoDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid #fff;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: calc(100vw - 40px);
+  max-width: 560px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+#fileInfoDialog::backdrop { background: var(--overlay); }
+.file-info-header {
+  position: sticky;
+  top: 0;
+  background: var(--bg-card);
+  padding: 20px 24px 8px;
+  margin-bottom: 0;
+}
+.file-info-body { padding: 0 24px 24px; }
+#fileInfoDialog h3 {
+  font-size: 16px; /* 日本語の最小フォントサイズは16px */
+  font-weight: 600;
+  color: var(--text);
+  border-left: 4px solid var(--accent);
+  padding-left: 8px;
+  letter-spacing: 0.03em;
+  margin: 18px 0 6px;
+}
+#fileInfoDialog section:first-child h3 { margin-top: 6px; }
+#fileInfoDialog p { font-size: 16px; line-height: 1.7; color: var(--text); }
+.file-info-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.file-info-table th,
+.file-info-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border); /* 対 --bg-card 約3.5:1 */
+  text-align: left;
+  vertical-align: top;
+}
+.file-info-table th { width: 40%; font-weight: 600; color: var(--text); }
+.file-info-table td { color: var(--text); overflow-wrap: anywhere; } /* 長いファイル名・値で横にはみ出さないように */
+.lb-info-btn { font-size: 18px; }
 </style>
 </head>
 <body>
@@ -1257,7 +1307,7 @@ input[type="range"]::-webkit-slider-thumb {
     </fieldset>
     <fieldset class="settings-fieldset">
       <legend data-i18n="sc.legend">Keyboard shortcuts</legend>
-      <p class="settings-note" data-i18n="sc.desc">Single-key shortcuts in the lightbox (Z, R, C, 1, L, S). Disable them if they conflict with key commands of a screen reader or other assistive technology. Arrow keys and Esc always work.</p>
+      <p class="settings-note" data-i18n="sc.desc">Single-key shortcuts in the lightbox (Z, R, C, 1, L, S, I). Disable them if they conflict with key commands of a screen reader or other assistive technology. Arrow keys and Esc always work.</p>
       <label><input type="radio" name="lbShortcuts" value="on"> <span data-i18n="sc.on">Enabled</span></label>
       <label><input type="radio" name="lbShortcuts" value="off"> <span data-i18n="sc.off">Disabled</span></label>
     </fieldset>
@@ -1313,7 +1363,7 @@ input[type="range"]::-webkit-slider-thumb {
     <h4 data-i18n="g.kbd.galleryH">Gallery</h4>
     <p data-i18n-html="g.kbd.galleryP"><kbd>Tab</kbd> moves between items. <kbd>Enter</kbd> / <kbd>Space</kbd> opens the item in the lightbox. <kbd>←</kbd> returns focus to the selected folder in the tree.</p>
     <h4 data-i18n="g.kbd.lbH">Lightbox</h4>
-    <p data-i18n-html="g.kbd.lbP"><kbd>←</kbd> <kbd>→</kbd> navigate between files. <kbd>Z</kbd> toggles zoom mode (images and videos). <kbd>C</kbd> toggles the checker background (images and videos). <kbd>1</kbd> toggles actual-size display (images and videos). <kbd>R</kbd> rotates 90° clockwise (images and videos). <kbd>L</kbd> toggles loop playback (videos). <kbd>S</kbd> toggles the star (files opened from a folder). <kbd>Esc</kbd> releases or exits zoom, closes the lightbox, or stops the slideshow. Single-key shortcuts can be turned off in the Settings tab.</p>
+    <p data-i18n-html="g.kbd.lbP"><kbd>←</kbd> <kbd>→</kbd> navigate between files. <kbd>Z</kbd> toggles zoom mode (images and videos). <kbd>C</kbd> toggles the checker background (images and videos). <kbd>1</kbd> toggles actual-size display (images and videos). <kbd>R</kbd> rotates 90° clockwise (images and videos). <kbd>L</kbd> toggles loop playback (videos). <kbd>S</kbd> toggles the star (files opened from a folder). <kbd>I</kbd> shows the file info. <kbd>Esc</kbd> releases or exits zoom, closes the lightbox, or stops the slideshow. Single-key shortcuts can be turned off in the Settings tab.</p>
   </div>
   <div class="info-panel" id="panelAbout" role="tabpanel" aria-labelledby="tabAbout" tabindex="0" hidden>
     <p>MIT License<br>&copy; 2026 securecat</p>
@@ -1359,6 +1409,15 @@ input[type="range"]::-webkit-slider-thumb {
   </div>
 </dialog>
 
+<!-- ファイル情報ダイアログ（ライトボックスの上に重ねて開く。中身はJSで作る） -->
+<dialog id="fileInfoDialog" aria-labelledby="fileInfoTitle">
+  <div class="info-dialog-header file-info-header">
+    <h2 id="fileInfoTitle" data-i18n="fi.title">File info</h2>
+    <button type="button" class="btn-icon" id="fileInfoClose" data-i18n-attr="title:dialog.close" title="Close">✕<span class="sr-only" data-i18n="dialog.close">Close</span></button>
+  </div>
+  <div class="file-info-body" id="fileInfoBody"></div>
+</dialog>
+
 <!-- ドロップオーバーレイ -->
 <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
   <div class="drop-icon" aria-hidden="true">📂</div>
@@ -1383,7 +1442,8 @@ input[type="range"]::-webkit-slider-thumb {
       <span style="font-size:14px;color:#949494" data-i18n="lb.sec">sec</span>
       <label class="lb-ss-label"><input type="checkbox" id="lbSsFullVideo" checked> <span data-i18n="lb.playToEnd">play video to end</span></label>
     </div>
-    <button class="lb-close" id="lbClose" data-i18n-attr="aria-label:dialog.close,title:dialog.close" aria-label="Close" title="Close">✕</button>
+    <button type="button" class="lb-close lb-info-btn" id="lbInfoBtn" data-i18n-attr="title:fi.title" title="File info">&#x1F6C8;<span class="sr-only" data-i18n="fi.title">File info</span></button>
+    <button class="lb-close" id="lbClose"data-i18n-attr="aria-label:dialog.close,title:dialog.close" aria-label="Close" title="Close">✕</button>
   </div>
   <!-- src は表示時にJSで入れる。空の src="" は不正で、省略もできないため、それまでは透明な1×1のGIFを入れておく -->
   <div class="lb-img-wrap" id="lbImgWrap"><img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1" height="1"></div>
@@ -1638,7 +1698,7 @@ const I18N = {
     'hp.on': 'Enabled',
     'hp.off': 'Disabled',
     'sc.legend': 'Keyboard shortcuts',
-    'sc.desc': 'Single-key shortcuts in the lightbox (Z, R, C, 1, L, S). Disable them if they conflict with key commands of a screen reader or other assistive technology. Arrow keys and Esc always work.',
+    'sc.desc': 'Single-key shortcuts in the lightbox (Z, R, C, 1, L, S, I). Disable them if they conflict with key commands of a screen reader or other assistive technology. Arrow keys and Esc always work.',
     'sc.on': 'Enabled',
     'sc.off': 'Disabled',
     'tc.legend': 'Auto-save thumbnails',
@@ -1683,7 +1743,7 @@ const I18N = {
     'g.kbd.galleryH': 'Gallery',
     'g.kbd.galleryP': '<kbd>Tab</kbd> moves between items. <kbd>Enter</kbd> / <kbd>Space</kbd> opens the item in the lightbox. <kbd>←</kbd> returns focus to the selected folder in the tree.',
     'g.kbd.lbH': 'Lightbox',
-    'g.kbd.lbP': '<kbd>←</kbd> <kbd>→</kbd> navigate between files. <kbd>Z</kbd> toggles zoom mode (images and videos). <kbd>C</kbd> toggles the checker background (images and videos). <kbd>1</kbd> toggles actual-size display (images and videos). <kbd>R</kbd> rotates 90° clockwise (images and videos). <kbd>L</kbd> toggles loop playback (videos). <kbd>S</kbd> toggles the star (files opened from a folder). <kbd>Esc</kbd> releases or exits zoom, closes the lightbox, or stops the slideshow. Single-key shortcuts can be turned off in the Settings tab.',
+    'g.kbd.lbP': '<kbd>←</kbd> <kbd>→</kbd> navigate between files. <kbd>Z</kbd> toggles zoom mode (images and videos). <kbd>C</kbd> toggles the checker background (images and videos). <kbd>1</kbd> toggles actual-size display (images and videos). <kbd>R</kbd> rotates 90° clockwise (images and videos). <kbd>L</kbd> toggles loop playback (videos). <kbd>S</kbd> toggles the star (files opened from a folder). <kbd>I</kbd> shows the file info. <kbd>Esc</kbd> releases or exits zoom, closes the lightbox, or stops the slideshow. Single-key shortcuts can be turned off in the Settings tab.',
     'about.bug': 'Found a bug? Report it on <a href="https://github.com/securecat/heic-etc-viewer/issues" target="_blank">GitHub Issues</a>.',
     'lb.label': 'Lightbox',
     'lb.zoom': 'Zoom (drag to select)',
@@ -1714,6 +1774,72 @@ const I18N = {
     'lb.play': 'Play',
     'lb.pause': 'Pause',
     'lb.seek': 'Playback position',
+    'fi.title': 'File info',
+    'fi.basic': 'File',
+    'fi.exif': 'EXIF',
+    'fi.noExif': 'This file has no EXIF data.',
+    'fi.name': 'File name',
+    'fi.format': 'Format',
+    'fi.dims': 'Dimensions',
+    'fi.duration': 'Duration',
+    'fi.size': 'File size',
+    'fi.sizeValue': '{h} ({n} bytes)',
+    'fi.bytes': '{n} bytes',
+    'fi.modified': 'Last modified',
+    'exif.dateOriginal': 'Date taken',
+    'exif.make': 'Camera maker',
+    'exif.model': 'Camera model',
+    'exif.lens': 'Lens',
+    'exif.focalLength': 'Focal length',
+    'exif.focal35': '{v} mm (35 mm equivalent: {e} mm)',
+    'exif.fNumber': 'F-number',
+    'exif.exposureTime': 'Exposure time',
+    'exif.sec': '{v} s',
+    'exif.iso': 'ISO',
+    'exif.exposureBias': 'Exposure compensation',
+    'exif.exposureProgram': 'Exposure program',
+    'exif.ep.1': 'Manual',
+    'exif.ep.2': 'Program AE',
+    'exif.ep.3': 'Aperture priority',
+    'exif.ep.4': 'Shutter priority',
+    'exif.ep.5': 'Creative (depth of field priority)',
+    'exif.ep.6': 'Action (high-speed shutter priority)',
+    'exif.ep.7': 'Portrait',
+    'exif.ep.8': 'Landscape',
+    'exif.meteringMode': 'Metering mode',
+    'exif.mm.1': 'Average',
+    'exif.mm.2': 'Center-weighted average',
+    'exif.mm.3': 'Spot',
+    'exif.mm.4': 'Multi-spot',
+    'exif.mm.5': 'Multi-segment (pattern)',
+    'exif.mm.6': 'Partial',
+    'exif.mm.255': 'Other',
+    'exif.flash': 'Flash',
+    'exif.flash.fired': 'Fired',
+    'exif.flash.notFired': 'Did not fire',
+    'exif.flash.none': 'No flash function',
+    'exif.whiteBalance': 'White balance',
+    'exif.wb.0': 'Auto',
+    'exif.wb.1': 'Manual',
+    'exif.orientation': 'Orientation',
+    'exif.or.1': 'Normal',
+    'exif.or.2': 'Flipped horizontally',
+    'exif.or.3': 'Rotated 180°',
+    'exif.or.4': 'Flipped vertically',
+    'exif.or.5': 'Flipped horizontally, rotated 90° counter-clockwise',
+    'exif.or.6': 'Rotated 90° clockwise',
+    'exif.or.7': 'Flipped horizontally, rotated 90° clockwise',
+    'exif.or.8': 'Rotated 90° counter-clockwise',
+    'exif.colorSpace': 'Color space',
+    'exif.cs.65535': 'Uncalibrated',
+    'exif.resolution': 'Resolution',
+    'exif.gps': 'Location (latitude, longitude)',
+    'exif.altitude': 'Altitude',
+    'exif.software': 'Software',
+    'exif.dateTime': 'Date modified (EXIF)',
+    'exif.description': 'Description',
+    'exif.artist': 'Artist',
+    'exif.copyright': 'Copyright',
     'err.selectFormat': 'Please select a file format',
     'err.cannotConvert': 'This file cannot be converted',
     'err.convFailed': 'Conversion failed',
@@ -1908,7 +2034,7 @@ const I18N = {
     'hp.on': '有効',
     'hp.off': '無効',
     'sc.legend': 'キーボードショートカット',
-    'sc.desc': 'ライトボックスの1文字キーのショートカット(Z・R・C・1・L・S)です。スクリーンリーダーなど支援技術のキー操作と競合する場合は無効にしてください。矢印キーとEscは常に有効です。',
+    'sc.desc': 'ライトボックスの1文字キーのショートカット(Z・R・C・1・L・S・I)です。スクリーンリーダーなど支援技術のキー操作と競合する場合は無効にしてください。矢印キーとEscは常に有効です。',
     'sc.on': '有効',
     'sc.off': '無効',
     'tc.legend': 'サムネイルの自動保存',
@@ -1953,7 +2079,7 @@ const I18N = {
     'g.kbd.galleryH': 'ギャラリー',
     'g.kbd.galleryP': '<kbd>Tab</kbd> でアイテム間を移動。<kbd>Enter</kbd> / <kbd>Space</kbd> でアイテムをライトボックスで開きます。<kbd>←</kbd> でツリーの選択中フォルダへフォーカスが戻ります。',
     'g.kbd.lbH': 'ライトボックス',
-    'g.kbd.lbP': '<kbd>←</kbd> <kbd>→</kbd> でファイル間を移動。<kbd>Z</kbd> でズームモードの切り替え(画像・動画)。<kbd>C</kbd> で市松模様背景の切り替え(画像・動画)。<kbd>1</kbd> で原寸表示の切り替え(画像・動画)。<kbd>R</kbd> で時計回りに90度回転(画像・動画)。<kbd>L</kbd> でループ再生の切り替え(動画)。<kbd>S</kbd> でスターの切り替え(フォルダから開いたファイル)。<kbd>Esc</kbd> でズームの解除・終了、ライトボックスを閉じる、またはスライドショーの停止。1文字キーのショートカットは、設定タブで無効化できます。',
+    'g.kbd.lbP': '<kbd>←</kbd> <kbd>→</kbd> でファイル間を移動。<kbd>Z</kbd> でズームモードの切り替え(画像・動画)。<kbd>C</kbd> で市松模様背景の切り替え(画像・動画)。<kbd>1</kbd> で原寸表示の切り替え(画像・動画)。<kbd>R</kbd> で時計回りに90度回転(画像・動画)。<kbd>L</kbd> でループ再生の切り替え(動画)。<kbd>S</kbd> でスターの切り替え(フォルダから開いたファイル)。<kbd>I</kbd> でファイル情報の表示。<kbd>Esc</kbd> でズームの解除・終了、ライトボックスを閉じる、またはスライドショーの停止。1文字キーのショートカットは、設定タブで無効化できます。',
     'about.bug': 'バグを見つけたら、<a href="https://github.com/securecat/heic-etc-viewer/issues" target="_blank">GitHub Issues</a> へ報告してください。',
     'lb.label': 'ライトボックス',
     'lb.zoom': 'ズーム(ドラッグして範囲選択)',
@@ -1984,6 +2110,72 @@ const I18N = {
     'lb.play': '再生',
     'lb.pause': '一時停止',
     'lb.seek': '再生位置',
+    'fi.title': 'ファイル情報',
+    'fi.basic': '基本情報',
+    'fi.exif': 'EXIF',
+    'fi.noExif': 'このファイルにはEXIF情報がありません。',
+    'fi.name': 'ファイル名',
+    'fi.format': '形式',
+    'fi.dims': '画角',
+    'fi.duration': '再生時間',
+    'fi.size': 'ファイルサイズ',
+    'fi.sizeValue': '{h}({n} バイト)',
+    'fi.bytes': '{n} バイト',
+    'fi.modified': '更新日時',
+    'exif.dateOriginal': '撮影日時',
+    'exif.make': 'メーカー',
+    'exif.model': '機種',
+    'exif.lens': 'レンズ',
+    'exif.focalLength': '焦点距離',
+    'exif.focal35': '{v} mm(35mm判換算 {e} mm)',
+    'exif.fNumber': '絞り値',
+    'exif.exposureTime': 'シャッタースピード',
+    'exif.sec': '{v}秒',
+    'exif.iso': 'ISO感度',
+    'exif.exposureBias': '露出補正',
+    'exif.exposureProgram': '露出プログラム',
+    'exif.ep.1': 'マニュアル',
+    'exif.ep.2': 'プログラムAE',
+    'exif.ep.3': '絞り優先',
+    'exif.ep.4': 'シャッター優先',
+    'exif.ep.5': 'クリエイティブ(被写界深度優先)',
+    'exif.ep.6': 'アクション(高速シャッター優先)',
+    'exif.ep.7': 'ポートレート',
+    'exif.ep.8': '風景',
+    'exif.meteringMode': '測光方式',
+    'exif.mm.1': '平均',
+    'exif.mm.2': '中央重点',
+    'exif.mm.3': 'スポット',
+    'exif.mm.4': 'マルチスポット',
+    'exif.mm.5': '分割(パターン)',
+    'exif.mm.6': '部分',
+    'exif.mm.255': 'その他',
+    'exif.flash': 'フラッシュ',
+    'exif.flash.fired': '発光',
+    'exif.flash.notFired': '発光せず',
+    'exif.flash.none': 'フラッシュなし',
+    'exif.whiteBalance': 'ホワイトバランス',
+    'exif.wb.0': 'オート',
+    'exif.wb.1': 'マニュアル',
+    'exif.orientation': '向き',
+    'exif.or.1': '回転なし',
+    'exif.or.2': '左右反転',
+    'exif.or.3': '180度回転',
+    'exif.or.4': '上下反転',
+    'exif.or.5': '左右反転して反時計回りに90度回転',
+    'exif.or.6': '時計回りに90度回転',
+    'exif.or.7': '左右反転して時計回りに90度回転',
+    'exif.or.8': '反時計回りに90度回転',
+    'exif.colorSpace': '色空間',
+    'exif.cs.65535': '未較正',
+    'exif.resolution': '解像度',
+    'exif.gps': '位置情報(緯度, 経度)',
+    'exif.altitude': '高度',
+    'exif.software': 'ソフトウェア',
+    'exif.dateTime': '変更日時(EXIF)',
+    'exif.description': '説明',
+    'exif.artist': '作者',
+    'exif.copyright': '著作権',
     'err.selectFormat': 'ファイル形式を選択してください',
     'err.cannotConvert': 'このファイルは変換できません',
     'err.convFailed': '変換に失敗しました',
@@ -2262,6 +2454,320 @@ function readExifOrientation(b, start, end) {
     }
   }
   return 1;
+}
+
+// ── ファイル情報ダイアログ用の EXIF 読み取り ──────────────────────
+// EXIF の本体は、どの形式でも TIFF と同じ構造（II/MM、42、IFD0までのオフセット）。
+// 形式ごとの入れ物からその位置を探し（findExifTiff）、共通の parseExifTiff で読む。
+// 形式は拡張子ではなく先頭のバイトで判定する（拡張子と中身が違うファイルにも対応するため）
+const TIFF_TYPE_SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8]; // 型番号ごとの1要素のバイト数
+const EXIF_JPEG_HEAD_BYTES = 1024 * 1024; // JPEGのExifは先頭のAPP1にあるため、全体は読まない
+
+function fourCC(b, o) { return String.fromCharCode(b[o], b[o+1], b[o+2], b[o+3]); }
+function hasExifPrefix(b, o) { // "Exif\0\0"
+  return b[o]===0x45 && b[o+1]===0x78 && b[o+2]===0x69 && b[o+3]===0x66 && b[o+4]===0 && b[o+5]===0;
+}
+
+// 戻り値は { b, start, end }（b の start〜end が TIFF 構造）。見つからなければ null
+async function findExifTiff(file) {
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const isJpeg = head[0] === 0xFF && head[1] === 0xD8;
+  const src = isJpeg ? file.slice(0, Math.min(file.size, EXIF_JPEG_HEAD_BYTES)) : file;
+  const b = new Uint8Array(await src.arrayBuffer());
+  if (isJpeg) return findJpegExif(b);
+  if (b[0]===0x89 && b[1]===0x50 && b[2]===0x4E && b[3]===0x47) return findPngExif(b);
+  if (fourCC(b, 0) === 'RIFF' && fourCC(b, 8) === 'WEBP') return findWebpExif(b);
+  if ((b[0]===0x49 && b[1]===0x49 && b[2]===42 && b[3]===0) || (b[0]===0x4D && b[1]===0x4D && b[2]===0 && b[3]===42)) {
+    return { b, start: 0, end: b.length }; // TIFFはファイル自体がTIFF構造
+  }
+  if (fourCC(b, 4) === 'ftyp') return findHeifExif(b); // HEIC/HEIF/AVIF（ISOBMFF）
+  return null;
+}
+
+// JPEG: "Exif\0\0" で始まる APP1 セグメント
+function findJpegExif(b) {
+  let o = 2;
+  while (o + 4 <= b.length) {
+    if (b[o] !== 0xFF) return null;
+    const m = b[o+1];
+    if (m === 0xFF) { o++; continue; } // パディング
+    if (m === 0x01 || (m >= 0xD0 && m <= 0xD8)) { o += 2; continue; } // ペイロード無しマーカー
+    if (m === 0xDA || m === 0xD9) return null; // 画像データに入ったら、もう出てこない
+    const len = (b[o+2] << 8) | b[o+3];
+    const s = o + 4, e = Math.min(o + 2 + len, b.length);
+    if (m === 0xE1 && e - s > 6 && hasExifPrefix(b, s)) return { b, start: s + 6, end: e };
+    o += 2 + len;
+  }
+  return null;
+}
+
+// PNG: eXIf チャンク
+function findPngExif(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let o = 8;
+  while (o + 8 <= b.length) {
+    const len = dv.getUint32(o);
+    const type = fourCC(b, o + 4);
+    const s = o + 8, e = s + len;
+    if (e > b.length) return null;
+    if (type === 'eXIf') return { b, start: s, end: e };
+    if (type === 'IEND') return null;
+    o = e + 4; // CRC
+  }
+  return null;
+}
+
+// WebP: EXIF チャンク（RIFF。チャンクは偶数バイト境界に揃えられる）
+function findWebpExif(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const end = Math.min(b.length, 8 + dv.getUint32(4, true));
+  let o = 12;
+  while (o + 8 <= end) {
+    const type = fourCC(b, o);
+    const len = dv.getUint32(o + 4, true);
+    const s = o + 8, e = s + len;
+    if (e > end) return null;
+    if (type === 'EXIF') return { b, start: s, end: e };
+    o = e + (len & 1);
+  }
+  return null;
+}
+
+// ISOBMFF のボックスを start〜end の範囲で並べる（入れ子には入らない）
+function listBoxes(b, dv, start, end) {
+  const boxes = [];
+  let o = start;
+  while (o + 8 <= end) {
+    let size = dv.getUint32(o);
+    let body = o + 8;
+    if (size === 1) { // 64bit のサイズ
+      if (o + 16 > end) break;
+      size = dv.getUint32(o + 8) * 2 ** 32 + dv.getUint32(o + 12);
+      body = o + 16;
+    } else if (size === 0) {
+      size = end - o; // 末尾まで
+    }
+    if (size < body - o || o + size > end) break;
+    boxes.push({ type: fourCC(b, o + 4), body, end: o + size });
+    o += size;
+  }
+  return boxes;
+}
+
+// HEIC/HEIF/AVIF: meta ボックスの iinf で種類が 'Exif' のアイテムを探し、iloc でその位置を引く。
+// アイテムの中身は「TIFFヘッダーまでのオフセット(4バイト)」＋データ
+function findHeifExif(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const meta = listBoxes(b, dv, 0, b.length).find(x => x.type === 'meta');
+  if (!meta) return null;
+  const children = listBoxes(b, dv, meta.body + 4, meta.end); // meta は FullBox（version/flags の4バイト）
+  const iinf = children.find(x => x.type === 'iinf');
+  const iloc = children.find(x => x.type === 'iloc');
+  const idat = children.find(x => x.type === 'idat');
+  if (!iinf || !iloc) return null;
+
+  let exifId = -1;
+  const iinfVer = b[iinf.body];
+  for (const infe of listBoxes(b, dv, iinf.body + 4 + (iinfVer === 0 ? 2 : 4), iinf.end)) {
+    if (infe.type !== 'infe') continue;
+    const v = b[infe.body];
+    if (v < 2) continue; // version 0/1 は item_type を持たない
+    let q = infe.body + 4;
+    const id = v === 2 ? dv.getUint16(q) : dv.getUint32(q);
+    q += (v === 2 ? 2 : 4) + 2; // item_ID と item_protection_index
+    if (q + 4 <= infe.end && fourCC(b, q) === 'Exif') { exifId = id; break; }
+  }
+  if (exifId < 0) return null;
+
+  let p = iloc.body;
+  const ver = b[p];
+  p += 4;
+  const offSize = b[p] >> 4, lenSize = b[p] & 15, baseSize = b[p+1] >> 4;
+  const idxSize = (ver === 1 || ver === 2) ? b[p+1] & 15 : 0;
+  p += 2;
+  const readN = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + b[p++]; return v; };
+  const itemCount = ver < 2 ? readN(2) : readN(4);
+  for (let i = 0; i < itemCount && p < iloc.end; i++) {
+    const id = ver < 2 ? readN(2) : readN(4);
+    const method = (ver === 1 || ver === 2) ? (readN(2) & 15) : 0;
+    readN(2); // data_reference_index
+    const base = readN(baseSize);
+    const extents = [];
+    const extCount = readN(2);
+    for (let k = 0; k < extCount; k++) {
+      if (idxSize) readN(idxSize);
+      const off = readN(offSize);
+      extents.push([base + off, readN(lenSize)]);
+    }
+    if (id !== exifId) continue;
+    if (extents.length !== 1) return null; // 複数に分かれた配置は（実例がほぼないため）扱わない
+    let [s, len] = extents[0];
+    let limit = b.length;
+    if (method === 1) { // idat ボックス内の位置
+      if (!idat) return null;
+      s += idat.body;
+      limit = idat.end;
+    } else if (method !== 0) {
+      return null;
+    }
+    const e = len ? Math.min(s + len, limit) : limit;
+    if (s + 4 > e) return null;
+    return { b, start: s + 4 + dv.getUint32(s), end: e };
+  }
+  return null;
+}
+
+// TIFF 構造の IFD を読み、タグ番号 → { type, n, at（値の位置）} の Map にする。値の解釈は使う時に行う
+function readTiffIfd(dv, tiff, end, little, ifdOffset) {
+  const tags = new Map();
+  const ifd = tiff + ifdOffset;
+  if (!(ifdOffset >= 8) || ifd + 2 > end) return tags;
+  const count = dv.getUint16(ifd, little);
+  for (let i = 0; i < count && i < 1000; i++) {
+    const e = ifd + 2 + i * 12;
+    if (e + 12 > end) break;
+    const tag = dv.getUint16(e, little);
+    const type = dv.getUint16(e + 2, little);
+    const n = dv.getUint32(e + 4, little);
+    const size = TIFF_TYPE_SIZE[type];
+    if (!size || !n) continue;
+    const total = size * n;
+    const at = total <= 4 ? e + 8 : tiff + dv.getUint32(e + 8, little); // 4バイト以下なら値欄に直接入っている
+    if (at + total > end) continue;
+    tags.set(tag, { type, n, at });
+  }
+  return tags;
+}
+
+function parseExifTiff(b, start, end) {
+  end = Math.min(end, b.length);
+  if (end - start >= 6 && hasExifPrefix(b, start)) start += 6; // "Exif\0\0" 付きで格納する実装もある
+  if (start < 0 || end - start < 8) return null;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const little = b[start] === 0x49 && b[start+1] === 0x49;
+  if (!little && !(b[start] === 0x4D && b[start+1] === 0x4D)) return null;
+  if (dv.getUint16(start + 2, little) !== 42) return null;
+  const ifd0 = readTiffIfd(dv, start, end, little, dv.getUint32(start + 4, little));
+  const sub = tag => ifd0.has(tag) ? readTiffIfd(dv, start, end, little, tiffNum(dv, ifd0.get(tag), little)) : new Map();
+  return { b, dv, little, ifd0, exif: sub(0x8769), gps: sub(0x8825) };
+}
+
+// i 番目の値を数値で返す（RATIONAL は割り算した値）。読めなければ NaN
+function tiffNum(dv, v, little, i = 0) {
+  if (!v || i >= v.n) return NaN;
+  const p = v.at + i * TIFF_TYPE_SIZE[v.type];
+  switch (v.type) {
+    case 1: case 7: return dv.getUint8(p);
+    case 6: return dv.getInt8(p);
+    case 3: return dv.getUint16(p, little);
+    case 8: return dv.getInt16(p, little);
+    case 4: return dv.getUint32(p, little);
+    case 9: return dv.getInt32(p, little);
+    case 5: { const d = dv.getUint32(p + 4, little); return d ? dv.getUint32(p, little) / d : NaN; }
+    case 10: { const d = dv.getInt32(p + 4, little); return d ? dv.getInt32(p, little) / d : NaN; }
+    case 11: return dv.getFloat32(p, little);
+    case 12: return dv.getFloat64(p, little);
+  }
+  return NaN;
+}
+
+// ASCII の値を文字列で返す（規格上はASCIIだが、UTF-8で書く機器・ソフトも多いためUTF-8で読む）
+function tiffStr(b, v) {
+  if (!v || ![1, 2, 7].includes(v.type)) return '';
+  let bytes = b.subarray(v.at, v.at + v.n);
+  const z = bytes.indexOf(0);
+  if (z >= 0) bytes = bytes.subarray(0, z);
+  return new TextDecoder().decode(bytes).trim();
+}
+
+// 小数点以下を最大 digits 桁にして、末尾の0を落とす（1.80 → 1.8、2.0 → 2）
+function trimNum(v, digits = 1) { return String(Number(v.toFixed(digits))); }
+
+// "2024:05:01 12:34:56" → "2024-05-01 12:34:56"（タイムゾーンがあれば後ろに付ける）
+function fmtExifDate(s, offset) {
+  const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}:\d{2}:\d{2})/.exec(s);
+  if (!m) return s;
+  if (m[1] === '0000') return ''; // 日時を記録しない機器が入れるダミー値
+  return `${m[1]}-${m[2]}-${m[3]} ${m[4]}` + (offset ? ` ${offset}` : '');
+}
+
+// 読み取った EXIF を [見出し, 値] の行の配列にする。値が無い・読めない項目は行を作らない
+function buildExifRows(x) {
+  const { b, dv, little, ifd0, exif, gps } = x;
+  const num = (m, tag, i = 0) => tiffNum(dv, m.get(tag), little, i);
+  const str = (m, tag) => tiffStr(b, m.get(tag));
+  const enumText = (prefix, v) => !Number.isFinite(v) ? '' : (I18N.en[`${prefix}.${v}`] ? t(`${prefix}.${v}`) : String(v));
+  const rows = [];
+  const add = (key, value) => { if (value) rows.push([t(key), value]); };
+
+  add('exif.dateOriginal', fmtExifDate(str(exif, 0x9003), str(exif, 0x9011)));
+  const make = str(ifd0, 0x010F);
+  add('exif.make', make);
+  add('exif.model', str(ifd0, 0x0110));
+  const lensMake = str(exif, 0xA433), lensModel = str(exif, 0xA434);
+  add('exif.lens', lensMake && lensModel && !lensModel.startsWith(lensMake) ? `${lensMake} ${lensModel}` : (lensModel || lensMake));
+
+  const focal = num(exif, 0x920A), focal35 = num(exif, 0xA405);
+  if (focal > 0) {
+    add('exif.focalLength', focal35 > 0 && Math.round(focal35) !== Math.round(focal)
+      ? tf('exif.focal35', { v: trimNum(focal), e: trimNum(focal35, 0) })
+      : `${trimNum(focal)} mm`);
+  } else if (focal35 > 0) {
+    add('exif.focalLength', tf('exif.focal35', { v: '?', e: trimNum(focal35, 0) }));
+  }
+  const fNum = num(exif, 0x829D);
+  if (fNum > 0) add('exif.fNumber', `f/${trimNum(fNum)}`);
+  const expo = num(exif, 0x829A);
+  if (expo > 0) {
+    // 1秒未満は「1/250」のような分数で書く慣習に合わせる
+    add('exif.exposureTime', tf('exif.sec', { v: expo < 1 ? `1/${Math.round(1 / expo)}` : trimNum(expo) }));
+  }
+  const iso = num(exif, 0x8827);
+  if (iso > 0) add('exif.iso', String(iso));
+  const bias = num(exif, 0x9204);
+  if (Number.isFinite(bias)) add('exif.exposureBias', `${bias > 0 ? '+' : ''}${trimNum(bias)} EV`);
+  const program = num(exif, 0x8822);
+  if (program > 0) add('exif.exposureProgram', enumText('exif.ep', program)); // 0 は「未定義」
+  const metering = num(exif, 0x9207);
+  if (metering > 0) add('exif.meteringMode', enumText('exif.mm', metering)); // 0 は「不明」
+  const flash = num(exif, 0x9209);
+  if (Number.isFinite(flash)) {
+    add('exif.flash', t(flash & 0x20 ? 'exif.flash.none' : flash & 1 ? 'exif.flash.fired' : 'exif.flash.notFired'));
+  }
+  add('exif.whiteBalance', enumText('exif.wb', num(exif, 0xA403)));
+  add('exif.orientation', enumText('exif.or', num(ifd0, 0x0112)));
+  const cs = num(exif, 0xA001);
+  add('exif.colorSpace', cs === 1 ? 'sRGB' : cs === 2 ? 'Adobe RGB' : enumText('exif.cs', cs));
+
+  const xRes = num(ifd0, 0x011A), yRes = num(ifd0, 0x011B);
+  if (xRes > 0) {
+    const unit = ifd0.has(0x0128) ? num(ifd0, 0x0128) : 2; // 省略時はインチ
+    const suffix = unit === 2 ? ' dpi' : unit === 3 ? ' px/cm' : '';
+    const value = yRes > 0 && trimNum(yRes) !== trimNum(xRes) ? `${trimNum(xRes)} × ${trimNum(yRes)}` : trimNum(xRes);
+    add('exif.resolution', value + suffix);
+  }
+
+  // 緯度・経度は「度・分・秒」の3つの RATIONAL。南緯・西経は負の値にする
+  const dms = tag => {
+    const v = gps.get(tag);
+    if (!v || v.n < 3) return NaN;
+    return num(gps, tag, 0) + num(gps, tag, 1) / 60 + num(gps, tag, 2) / 3600;
+  };
+  const lat = dms(0x0002), lon = dms(0x0004);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    const sLat = str(gps, 0x0001) === 'S' ? -lat : lat;
+    const sLon = str(gps, 0x0003) === 'W' ? -lon : lon;
+    add('exif.gps', `${sLat.toFixed(6)}, ${sLon.toFixed(6)}`);
+  }
+  const alt = num(gps, 0x0006);
+  if (Number.isFinite(alt)) add('exif.altitude', `${trimNum(num(gps, 0x0005) === 1 ? -alt : alt)} m`); // 1 は海面下
+
+  add('exif.software', str(ifd0, 0x0131));
+  add('exif.dateTime', fmtExifDate(str(ifd0, 0x0132), str(exif, 0x9010)));
+  add('exif.description', str(ifd0, 0x010E));
+  add('exif.artist', str(ifd0, 0x013B));
+  add('exif.copyright', str(ifd0, 0x8298));
+  return rows;
 }
 
 // createImageBitmapのresizeオプションで最初から縮小デコードし、フルデコードのコストを避ける
@@ -5667,6 +6173,8 @@ async function updateLightbox() {
   }
   const lbDimEl = document.getElementById('lbDim'); if(lbDimEl) lbDimEl.textContent = '';
   document.getElementById('lbConvertError').textContent = '';
+  // ファイル情報はスライドショー中は出さない（開いている間も裏で次へ進んでしまうため）。Diff表示では下で隠す
+  lbInfoBtn.style.display = ssActive ? 'none' : '';
 
   // 表示中のファイル種別（画像/動画/PDF）に合わせて「Convert to...」の中身を自動で切り替える。
   // 変換済みのMKVは普通の動画として扱う（未変換の間はConvert to...自体を隠すので'image'のままでよい）
@@ -5814,6 +6322,7 @@ async function updateLightbox() {
       if (isDiff) {
         document.querySelector('.lb-info .convert-group').style.display = 'none';
         lbStarBtn.hidden = true; // 変換UIと同じく、2つのファイルのどちらに付けるのか分からないため隠す
+        lbInfoBtn.style.display = 'none'; // 同じく、どちらのファイルの情報なのか分からないため隠す
         await renderDiffMode(file, diffInfo);
       } else {
         const { url } = await makeURL(file);
@@ -6190,6 +6699,96 @@ document.getElementById('lbChecker').addEventListener('click', () => {
   btn.title = label;
   btn.setAttribute('aria-label', label);
 });
+
+// ── ファイル情報ダイアログ ─────────────────────────────────────────
+const fileInfoDialog = document.getElementById('fileInfoDialog');
+const fileInfoBody   = document.getElementById('fileInfoBody');
+const lbInfoBtn      = document.getElementById('lbInfoBtn');
+// EXIFの欄を常に出す形式（無ければ「ありません」と書く）と、EXIFがある時だけ出す形式
+const EXIF_ALWAYS_EXTS   = ['jpg', 'jpeg', 'jfif', 'heic', 'heif', 'tiff', 'tif'];
+const EXIF_OPTIONAL_EXTS = ['png', 'webp', 'avif'];
+let fileInfoSeq = 0;
+
+// 日時は表示言語によらず「2024-05-01 12:34:56」の形にそろえる（EXIFの日時と見比べやすいように）
+function fmtLocalDateTime(ms) {
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function appendFileInfoSection(headingId, title, rows, emptyText) {
+  const section = document.createElement('section');
+  section.setAttribute('aria-labelledby', headingId);
+  const h = document.createElement('h3');
+  h.id = headingId;
+  h.textContent = title;
+  section.append(h);
+  if (rows.length) {
+    const table = document.createElement('table');
+    table.className = 'file-info-table';
+    const tbody = table.createTBody();
+    for (const [label, value] of rows) {
+      const tr = tbody.insertRow();
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = label;
+      const td = document.createElement('td');
+      td.textContent = value; // EXIFの文字列はファイル由来なので、必ずテキストとして入れる
+      tr.append(th, td);
+    }
+    section.append(table);
+  } else {
+    const p = document.createElement('p');
+    p.textContent = emptyText;
+    section.append(p);
+  }
+  fileInfoBody.append(section);
+}
+
+async function openFileInfo() {
+  const entry = filteredFiles[currentIdx];
+  if (!entry || fileInfoDialog.open) return;
+  const seq = ++fileInfoSeq;
+  let file;
+  try { file = await resolveFile(entry); } catch (e) { return; }
+  const ext = extOf(file.name);
+
+  const rows = [[t('fi.name'), file.name], [t('fi.format'), ext.toUpperCase()]];
+  // 画角はヘッダーと同じ値（表示中のメディアの実寸。読み込み前・表示できない形式では空）
+  const dim = document.getElementById('lbDim').textContent;
+  if (dim) rows.push([t('fi.dims'), dim]);
+  const lbVideo = document.getElementById('lbVideo');
+  if (document.getElementById('lbVideoWrap').style.display !== 'none' && Number.isFinite(lbVideo.duration) && lbVideo.duration > 0) {
+    rows.push([t('fi.duration'), fmtWmvDuration(lbVideo.duration)]);
+  }
+  const n = file.size.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US');
+  rows.push([t('fi.size'), file.size < 1024 ? tf('fi.bytes', { n }) : tf('fi.sizeValue', { h: formatBytes(file.size), n })]);
+  if (file.lastModified) rows.push([t('fi.modified'), fmtLocalDateTime(file.lastModified)]);
+
+  let exifRows = null;
+  if (EXIF_ALWAYS_EXTS.includes(ext) || EXIF_OPTIONAL_EXTS.includes(ext)) {
+    try {
+      const found = await findExifTiff(file);
+      const parsed = found && parseExifTiff(found.b, found.start, found.end);
+      exifRows = parsed ? buildExifRows(parsed) : [];
+    } catch (e) {
+      exifRows = [];
+    }
+  }
+  // 読み込みを待つ間に別のファイルへ移った・ライトボックスを閉じた場合は開かない
+  if (seq !== fileInfoSeq || filteredFiles[currentIdx] !== entry || !lightbox.classList.contains('open')) return;
+
+  fileInfoBody.replaceChildren();
+  appendFileInfoSection('fileInfoBasicH', t('fi.basic'), rows);
+  if (exifRows && (exifRows.length || EXIF_ALWAYS_EXTS.includes(ext))) {
+    appendFileInfoSection('fileInfoExifH', t('fi.exif'), exifRows, t('fi.noExif'));
+  }
+  fileInfoDialog.showModal();
+  fileInfoDialog.scrollTop = 0;
+}
+lbInfoBtn.addEventListener('click', openFileInfo);
+document.getElementById('fileInfoClose').addEventListener('click', () => fileInfoDialog.close());
+
 // ライトボックスの前後移動。スライドショー中は、自動で進むときと同じく
 // 対象ファイル（画像・動画）だけを巡回する（PDFやWMVには止まらない）
 async function stepLightbox(dir) {
@@ -6202,6 +6801,8 @@ document.getElementById('lbPrev').addEventListener('click', () => stepLightbox(-
 document.getElementById('lbNext').addEventListener('click', () => stepLightbox(1));
 document.addEventListener('keydown', async e => {
   if (!lightbox.classList.contains('open')) return;
+  // ファイル情報ダイアログを開いている間は、Escも含めてダイアログに任せる（Escで閉じるのはダイアログだけ）
+  if (fileInfoDialog.open) return;
   // テキスト入力中は無視。ただしズーム中のシークバーでは、矢印キーはシークバー自身に任せつつ、
   // Escだけはズーム解除として通す（バーはズーム中しか出ないため、Escが効かないと抜け出せない）
   if ((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') &&
@@ -6245,6 +6846,10 @@ document.addEventListener('keydown', async e => {
   }
   if (e.key === 's' || e.key === 'S') {
     if (!lbStarBtn.hidden) lbStarBtn.click();
+    return;
+  }
+  if (e.key === 'i' || e.key === 'I') {
+    if (lbInfoBtn.style.display !== 'none') openFileInfo();
     return;
   }
   if (e.key === 'r' || e.key === 'R') {
@@ -7260,6 +7865,7 @@ function startSlideshow() {
   document.getElementById('lbActualBtn').style.display = 'none';
   document.getElementById('lbRotate').style.display = 'none';
   document.getElementById('lbLoopBtn').style.display = 'none';
+  lbInfoBtn.style.display = 'none';
   document.getElementById('lbVideo').loop = false;
   // 最初のSS対象ファイルへ（常に先頭から）
   const ssFiles = getSsFiles();
@@ -7291,6 +7897,7 @@ function stopSlideshow() {
   document.getElementById('lbActualBtn').style.display = (!_curIsPdf && !_curIsDiff && !zoomMode) ? '' : 'none';
   document.getElementById('lbRotate').style.display = (!_curIsDiff && !zoomMode) ? '' : 'none';
   document.getElementById('lbLoopBtn').style.display = _curIsVideo ? '' : 'none';
+  lbInfoBtn.style.display = _curIsDiff ? 'none' : '';
   document.getElementById('lbVideo').loop = videoLoop;
 }
 
