@@ -1106,8 +1106,8 @@ input[type="range"]::-webkit-slider-thumb {
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ── ファイル情報ダイアログ ── */
-/* ダイアログ全体をスクロールさせ、見出し行だけ上に留める。閉じるボタンにフォーカスがあっても
-   矢印キー・PageDown でそのまま本文をスクロールできるように（本文だけのスクロール領域にしない） */
+/* 設定・情報ダイアログと同じく、固定高で天地中央に出す（上辺の位置がそろう）。
+   見出し行は固定し、「基本情報」以降だけをスクロールさせる */
 #fileInfoDialog {
   position: fixed;
   inset: 0;
@@ -1116,22 +1116,33 @@ input[type="range"]::-webkit-slider-thumb {
   color: var(--text);
   border: 1px solid #fff;
   border-radius: var(--radius-lg);
-  padding: 0;
+  padding: 20px 24px;
   width: calc(100vw - 40px);
-  max-width: 560px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
+  max-width: 600px;
+  height: 60vh;
+  overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
-#fileInfoDialog::backdrop { background: var(--overlay); }
-.file-info-header {
-  position: sticky;
-  top: 0;
-  background: var(--bg-card);
-  padding: 20px 24px 8px;
-  margin-bottom: 0;
+#fileInfoDialog[open] {
+  display: flex;
+  flex-direction: column;
 }
-.file-info-body { padding: 0 24px 24px; }
+#fileInfoDialog::backdrop { background: var(--overlay); }
+.file-info-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.5rem; /* スクロールバーと本文がくっつかないように */
+}
+.file-info-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.file-info-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.file-info-copied { font-size: 16px; color: var(--text); }
 #fileInfoDialog h3 {
   font-size: 16px; /* 日本語の最小フォントサイズは16px */
   font-weight: 600;
@@ -1143,17 +1154,17 @@ input[type="range"]::-webkit-slider-thumb {
 }
 #fileInfoDialog section:first-child h3 { margin-top: 6px; }
 #fileInfoDialog p { font-size: 16px; line-height: 1.7; color: var(--text); }
-.file-info-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
-.file-info-table th,
-.file-info-table td {
-  padding: 6px 4px;
+/* 見出しと値の1対1の組なので dl で書き、見た目は2列の表にする（1組ずつ div で包んで行にする） */
+.file-info-list { margin: 0; font-size: 16px; line-height: 1.5; }
+.file-info-list > div {
+  display: grid;
+  grid-template-columns: 40% 1fr;
   border-bottom: 1px solid var(--border); /* 対 --bg-card 約3.5:1 */
-  text-align: left;
-  vertical-align: top;
 }
-.file-info-table th { width: 40%; font-weight: 600; color: var(--text); }
-.file-info-table td { color: var(--text); overflow-wrap: anywhere; } /* 長いファイル名・値で横にはみ出さないように */
-.lb-info-btn { font-size: 18px; }
+.file-info-list dt,
+.file-info-list dd { margin: 0; padding: 6px 4px; color: var(--text); }
+.file-info-list dt { font-weight: 600; }
+.file-info-list dd { overflow-wrap: anywhere; } /* 長いファイル名・値で横にはみ出さないように */
 </style>
 </head>
 <body>
@@ -1411,11 +1422,18 @@ input[type="range"]::-webkit-slider-thumb {
 
 <!-- ファイル情報ダイアログ（ライトボックスの上に重ねて開く。中身はJSで作る） -->
 <dialog id="fileInfoDialog" aria-labelledby="fileInfoTitle">
-  <div class="info-dialog-header file-info-header">
+  <div class="info-dialog-header">
     <h2 id="fileInfoTitle" data-i18n="fi.title">File info</h2>
-    <button type="button" class="btn-icon" id="fileInfoClose" data-i18n-attr="title:dialog.close" title="Close">✕<span class="sr-only" data-i18n="dialog.close">Close</span></button>
+    <button class="btn-icon" id="fileInfoClose" data-i18n-attr="aria-label:dialog.close,title:dialog.close" aria-label="Close" title="Close">✕</button>
   </div>
-  <div class="file-info-body" id="fileInfoBody"></div>
+  <!-- スクロールするのはここだけ（見出し行は固定）。キーボードでもスクロールできるよう tabindex を付ける -->
+  <div class="file-info-scroll" role="region" data-i18n-attr="aria-label:fi.content" aria-label="File info details" tabindex="0">
+    <div id="fileInfoBody"></div>
+    <div class="file-info-copy">
+      <button type="button" class="btn" id="fileInfoCopy" data-i18n="fi.copy">Copy</button>
+      <span class="file-info-copied" id="fileInfoCopied" role="status"></span>
+    </div>
+  </div>
 </dialog>
 
 <!-- ドロップオーバーレイ -->
@@ -1442,7 +1460,7 @@ input[type="range"]::-webkit-slider-thumb {
       <span style="font-size:14px;color:#949494" data-i18n="lb.sec">sec</span>
       <label class="lb-ss-label"><input type="checkbox" id="lbSsFullVideo" checked> <span data-i18n="lb.playToEnd">play video to end</span></label>
     </div>
-    <button type="button" class="lb-close lb-info-btn" id="lbInfoBtn" data-i18n-attr="title:fi.title" title="File info">&#x1F6C8;<span class="sr-only" data-i18n="fi.title">File info</span></button>
+    <button class="lb-close" id="lbInfoBtn" data-i18n-attr="aria-label:fi.title,title:fi.title" aria-label="File info" title="File info" style="font-size:18px">&#x1F6C8;</button>
     <button class="lb-close" id="lbClose"data-i18n-attr="aria-label:dialog.close,title:dialog.close" aria-label="Close" title="Close">✕</button>
   </div>
   <!-- src は表示時にJSで入れる。空の src="" は不正で、省略もできないため、それまでは透明な1×1のGIFを入れておく -->
@@ -1786,6 +1804,9 @@ const I18N = {
     'fi.sizeValue': '{h} ({n} bytes)',
     'fi.bytes': '{n} bytes',
     'fi.modified': 'Last modified',
+    'fi.copy': 'Copy as JSON',
+    'fi.content': 'File info details',
+    'fi.copied': 'File info copied.',
     'exif.dateOriginal': 'Date taken',
     'exif.make': 'Camera maker',
     'exif.model': 'Camera model',
@@ -2122,6 +2143,9 @@ const I18N = {
     'fi.sizeValue': '{h}({n} バイト)',
     'fi.bytes': '{n} バイト',
     'fi.modified': '更新日時',
+    'fi.copy': 'JSONでコピー',
+    'fi.content': 'ファイル情報の内容',
+    'fi.copied': 'ファイル情報をコピーしました',
     'exif.dateOriginal': '撮影日時',
     'exif.make': 'メーカー',
     'exif.model': '機種',
@@ -6704,6 +6728,9 @@ document.getElementById('lbChecker').addEventListener('click', () => {
 const fileInfoDialog = document.getElementById('fileInfoDialog');
 const fileInfoBody   = document.getElementById('fileInfoBody');
 const lbInfoBtn      = document.getElementById('lbInfoBtn');
+const fileInfoScroll = document.querySelector('.file-info-scroll');
+const fileInfoCopied = document.getElementById('fileInfoCopied');
+let fileInfoJson = null; // 表示中の内容（コピーボタン用）
 // EXIFの欄を常に出す形式（無ければ「ありません」と書く）と、EXIFがある時だけ出す形式
 const EXIF_ALWAYS_EXTS   = ['jpg', 'jpeg', 'jfif', 'heic', 'heif', 'tiff', 'tif'];
 const EXIF_OPTIONAL_EXTS = ['png', 'webp', 'avif'];
@@ -6724,19 +6751,18 @@ function appendFileInfoSection(headingId, title, rows, emptyText) {
   h.textContent = title;
   section.append(h);
   if (rows.length) {
-    const table = document.createElement('table');
-    table.className = 'file-info-table';
-    const tbody = table.createTBody();
+    const dl = document.createElement('dl');
+    dl.className = 'file-info-list';
     for (const [label, value] of rows) {
-      const tr = tbody.insertRow();
-      const th = document.createElement('th');
-      th.scope = 'row';
-      th.textContent = label;
-      const td = document.createElement('td');
-      td.textContent = value; // EXIFの文字列はファイル由来なので、必ずテキストとして入れる
-      tr.append(th, td);
+      const pair = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = value; // EXIFの文字列はファイル由来なので、必ずテキストとして入れる
+      pair.append(dt, dd);
+      dl.append(pair);
     }
-    section.append(table);
+    section.append(dl);
   } else {
     const p = document.createElement('p');
     p.textContent = emptyText;
@@ -6779,15 +6805,33 @@ async function openFileInfo() {
   if (seq !== fileInfoSeq || filteredFiles[currentIdx] !== entry || !lightbox.classList.contains('open')) return;
 
   fileInfoBody.replaceChildren();
+  fileInfoCopied.textContent = '';
+  // コピー用のJSONも、画面に出したのと同じ見出し・値で作る（見出しは表示中の言語のまま）
+  fileInfoJson = { [t('fi.basic')]: Object.fromEntries(rows) };
   appendFileInfoSection('fileInfoBasicH', t('fi.basic'), rows);
   if (exifRows && (exifRows.length || EXIF_ALWAYS_EXTS.includes(ext))) {
     appendFileInfoSection('fileInfoExifH', t('fi.exif'), exifRows, t('fi.noExif'));
+    fileInfoJson[t('fi.exif')] = Object.fromEntries(exifRows);
   }
+  // 情報を見ている間に動画が先へ進まないよう止める（閉じても自動では再開しない）
+  if (document.getElementById('lbVideoWrap').style.display !== 'none') lbVideo.pause();
   fileInfoDialog.showModal();
-  fileInfoDialog.scrollTop = 0;
+  // 閉じている間（display: none）は scrollTop を変えても効かないため、表示してから先頭に戻す
+  fileInfoScroll.scrollTop = 0;
 }
 lbInfoBtn.addEventListener('click', openFileInfo);
 document.getElementById('fileInfoClose').addEventListener('click', () => fileInfoDialog.close());
+document.getElementById('fileInfoCopy').addEventListener('click', async () => {
+  if (!fileInfoJson) return;
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(fileInfoJson, null, 2));
+    // 連続コピーでも再通知されるよう一旦クリアしてから入れる（lbAltCopy と同じ）
+    fileInfoCopied.textContent = '';
+    setTimeout(() => { fileInfoCopied.textContent = t('fi.copied'); }, 30);
+  } catch (e) { /* クリップボード拒否時は何もしない */ }
+});
+// モーダルなのでダイアログ内で注視が移るきっかけがない。ページ自体からフォーカスが外れた時に消す
+window.addEventListener('blur', () => { fileInfoCopied.textContent = ''; });
 
 // ライトボックスの前後移動。スライドショー中は、自動で進むときと同じく
 // 対象ファイル（画像・動画）だけを巡回する（PDFやWMVには止まらない）
