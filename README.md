@@ -26,6 +26,7 @@ A single-file local image/video viewer and converter with HEIC, PDF, and ICO sup
 - Images and videos open "as large as possible" by default, with an actual-size (1:1) toggle and scrolling for media that doesn't fit
 - Drag-to-select zoom, 90° rotation, checker background (for checking transparency and frame boundaries), video loop, and slideshow mode
 - Image diff: open a parent folder containing two subfolders with matching filenames to compare both versions with a mouse-driven divider
+- File info: dimensions, file size, last-modified time, and EXIF data (date taken, camera, lens, exposure settings, location), copyable as JSON
 - WMV, AVI, and MKV are converted to MP4 in your browser and then played — WMV and AVI on a button press, MKV automatically in the background when opened
 - Keyboard shortcuts for all major operations
 
@@ -88,11 +89,15 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.36.6] - 2026-12-05
+### [3.37.0] - 2026-12-06
 
-#### Fixed
+#### Added
 
-- When an image or video was zoomed in the lightbox, dragging did not move the area shown. This happened because recent versions of Chrome changed how canvas elements behave
+- A file info button in the lightbox header (the I key also opens it). It shows the file name, format, dimensions, duration (videos), file size, and last-modified time. For JPEG, HEIC/HEIF, and TIFF, it also shows EXIF data such as the date taken, camera, lens, exposure settings, and location (for PNG, WebP, and AVIF, only when the file has EXIF data). The info shown can be copied as JSON. A playing video pauses while the file info is open and resumes when it is closed. Not available in image diff mode or during a slideshow
+
+#### Changed
+
+- Gray text buttons in dialogs, such as the buttons in the Settings dialog, now have a white border like the other buttons, and larger text (16px). Previously, the border was a faint gray
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -126,6 +131,7 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 - 静止画・動画とも「できるだけ大きく」表示がデフォルト。原寸表示（1:1）への切り替えと、収まらない場合のスクロールに対応
 - ドラッグで範囲選択するズーム、90度回転、市松模様背景（透過や画角の確認に）、動画のループ再生、スライドショーモード
 - 画像Diff：同名ファイルを持つ2つのサブフォルダの親フォルダを開くと、マウス追従の境界線で両バージョンを重ねて比較できる
+- ファイル情報：画角・ファイルサイズ・更新日時と、EXIF（撮影日時・機種・レンズ・露出の設定・位置情報）を表示。JSON形式でコピーできる
 - WMV・AVI・MKVはブラウザ内でMP4に変換して再生（WMV・AVIはボタン操作で、MKVは開くと自動でバックグラウンド変換）
 - 主要な操作はキーボードショートカットに対応
 
@@ -188,11 +194,15 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.36.6] - 2026-12-05
+### [3.37.0] - 2026-12-06
 
-#### 修正
+#### 追加
 
-- ライトボックスで画像・動画を拡大した時に、表示している範囲をドラッグで動かせない問題を修正。最近の Chrome から canvas の仕様が変わったため、この問題が起きていた
+- ライトボックスのヘッダーに、ファイル情報のボタン（I キーでも開ける）。ファイル名・形式・画角・再生時間（動画）・ファイルサイズ・更新日時を表示する。JPEG・HEIC/HEIF・TIFF では、撮影日時・機種・レンズ・露出の設定・位置情報などの EXIF も表示する（PNG・WebP・AVIF は、EXIF がある場合のみ）。表示した内容は JSON 形式でコピーできる。再生中の動画は、ファイル情報を開いている間は一時停止し、閉じると再生を再開する。画像 Diff 表示中とスライドショー中は使えない
+
+#### 変更
+
+- 設定ダイアログのボタンなど、ダイアログの中の灰色の文字のボタンの枠線を、ほかのボタンと同じ白にし、文字を大きく（16px）した。これまでは、枠線が薄い灰色だった
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

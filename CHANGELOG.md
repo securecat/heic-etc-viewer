@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.37.0] - 2026-12-06
+
+### Added
+
+- A file info button in the lightbox header (the I key also opens it). It shows the file name, format, dimensions, duration (videos), file size, and last-modified time. For JPEG, HEIC/HEIF, and TIFF, it also shows EXIF data such as the date taken, camera, lens, exposure settings, and location (for PNG, WebP, and AVIF, only when the file has EXIF data). The info shown can be copied as JSON. A playing video pauses while the file info is open and resumes when it is closed. Not available in image diff mode or during a slideshow
+
+### Changed
+
+- Gray text buttons in dialogs, such as the buttons in the Settings dialog, now have a white border like the other buttons, and larger text (16px). Previously, the border was a faint gray
+
 ## [3.36.6] - 2026-12-05
 
 ### Fixed
@@ -900,6 +910,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.37.0] - 2026-12-06
+
+### 追加
+
+- ライトボックスのヘッダーに、ファイル情報のボタン（I キーでも開ける）。ファイル名・形式・画角・再生時間（動画）・ファイルサイズ・更新日時を表示する。JPEG・HEIC/HEIF・TIFF では、撮影日時・機種・レンズ・露出の設定・位置情報などの EXIF も表示する（PNG・WebP・AVIF は、EXIF がある場合のみ）。表示した内容は JSON 形式でコピーできる。再生中の動画は、ファイル情報を開いている間は一時停止し、閉じると再生を再開する。画像 Diff 表示中とスライドショー中は使えない
+
+### 変更
+
+- 設定ダイアログのボタンなど、ダイアログの中の灰色の文字のボタンの枠線を、ほかのボタンと同じ白にし、文字を大きく（16px）した。これまでは、枠線が薄い灰色だった
 
 ## [3.36.6] - 2026-12-05
 
