@@ -364,7 +364,8 @@ input[type="range"]::-webkit-slider-thumb {
 .gallery.layout-list .thumb-info-dim,
 .gallery.layout-list .ext-badge,
 .gallery.layout-list .thumb-play { display: none; }
-.gallery.layout-list .thumb-info-name {
+/* 通常表示の hover で半透明にするルール（.thumb-item:hover .thumb-info-name）に負けないよう、.thumb-item を挟んで強くする */
+.gallery.layout-list .thumb-item .thumb-info-name {
   font-size: 1em;
   color: var(--text);
   background: none;
@@ -1725,6 +1726,7 @@ const I18N = {
     'status.filtered': '{x} / {y} files',
     'thumb.open': '{name} - open',
     'thumb.openStarred': '{name} (starred) - open',
+    'thumb.starred': 'Starred',
     'thumb.loading': 'Loading thumbnail…',
     'thumb.failed': 'Failed to load',
     'thumb.unplayable': 'Unplayable',
@@ -2065,6 +2067,7 @@ const I18N = {
     'status.filtered': '{x} / {y} 件',
     'thumb.open': '{name} を表示',
     'thumb.openStarred': '{name}（スター付き）を表示',
+    'thumb.starred': 'スター付き',
     'thumb.loading': 'サムネイル読込中…',
     'thumb.failed': '読込失敗',
     'thumb.unplayable': '再生できません',
@@ -5460,7 +5463,20 @@ function applyThumbStar(item, entry) {
   } else if (!on && badge) {
     badge.remove();
   }
-  item.setAttribute('aria-label', tf(on ? 'thumb.openStarred' : 'thumb.open', { name }));
+  // ファイル名一覧ではファイル名が文字として見えているので、読み上げ名はその内容から作らせる。
+  // ★の印は aria-hidden なので、スター付きであることは見えない文字で添える
+  const list = layoutMode === 'list';
+  let srStar = item.querySelector('.thumb-star-sr');
+  if (on && list && !srStar) {
+    srStar = document.createElement('span');
+    srStar.className = 'sr-only thumb-star-sr';
+    srStar.textContent = t('thumb.starred');
+    item.appendChild(srStar);
+  } else if ((!on || !list) && srStar) {
+    srStar.remove();
+  }
+  if (list) item.removeAttribute('aria-label');
+  else item.setAttribute('aria-label', tf(on ? 'thumb.openStarred' : 'thumb.open', { name }));
 }
 
 // ── 画像Diffモード：直下のサブフォルダがちょうど2つで、ベースネームが一致するファイルが
