@@ -5922,7 +5922,7 @@ async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
           if (aspectRatioCache.get(file.name) !== r) { aspectRatioCache.set(file.name, r); scheduleRelayout(); }
         }
       };
-      img.onerror = () => { loading.innerHTML='<span class="thumb-loading-text">Failed to load</span>'; loading.style.color='#f87'; };
+      img.onerror = () => { loading.innerHTML=`<span class="thumb-loading-text">${t('thumb.failed')}</span>`; loading.style.color='#f87'; };
       img.src = url;
       item.insertBefore(img, item.firstChild);
       return;
@@ -5947,7 +5947,7 @@ async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
         }
       }
     };
-    img.onerror = () => { loading.innerHTML='<span class="thumb-loading-text">Failed to load</span>'; loading.style.color='#f87'; };
+    img.onerror = () => { loading.innerHTML=`<span class="thumb-loading-text">${t('thumb.failed')}</span>`; loading.style.color='#f87'; };
     img.src = url;
     item.insertBefore(img, item.firstChild);
   } catch(e) {
