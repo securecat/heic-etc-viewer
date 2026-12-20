@@ -333,31 +333,38 @@ input[type="range"]::-webkit-slider-thumb {
   width: 1em; height: 1em;
   border-radius: 2px;
 }
-/* 読み込み中はサムネイルと同じ大きさの枠だけを出す */
+/* 読み込み中は、サムネイルと同じ大きさの枠にスピナーだけを出す。
+   再生できない動画では .thumb-loading に font-size が直接指定されるため、大きさは em ではなく --list-font-size で決める */
 .gallery.layout-list .thumb-loading {
   order: 1;
   flex: none;
-  width: 1em; height: 1em;
+  width: var(--list-font-size); height: var(--list-font-size);
   background: var(--thumb-bg);
   border-radius: 2px;
-  font-size: inherit;
 }
-.gallery.layout-list .thumb-loading > * { display: none; }
+.gallery.layout-list .thumb-spinner { width: 75%; height: 75%; }
+.gallery.layout-list .thumb-loading-text.is-progress { display: none; }
 /* サムネイルの img は表示できる前に差し込まれ、読み込み中の枠は img の読み込み完了後に消える。
    その間に 1em 角が2つ並んでファイル名がずれないよう、img が入った時点で枠を隠す
-   （img にも同じ背景色を敷いて、表示されるまでは枠と同じ見た目にする）。読込失敗の文言は隠さない */
+   （img にも同じ背景色を敷いて、表示されるまでは枠と同じ見た目にする。通常表示も同じ見え方）。読込失敗の時は隠さない */
 .gallery.layout-list .thumb-item img { background: var(--thumb-bg); }
 .gallery.layout-list .thumb-item > img ~ .thumb-loading:not(:has(.thumb-loading-text:not(.is-progress))) { display: none; }
-/* 読み込みに失敗した時は、その旨の文言をファイル名の後ろに出す */
-.gallery.layout-list .thumb-loading:has(.thumb-loading-text:not(.is-progress)) {
-  order: 3;
-  width: auto; height: auto;
-  background: none;
+/* 読込失敗・再生できない時は、サムネイルの位置に×を出す（色は .thumb-loading に直接指定された赤）。
+   ×は見た目だけのものとして読み上げから外し、状態は見えない文言（行の読み上げ名に入る）で伝える */
+.gallery.layout-list .thumb-item:has(> .thumb-loading .thumb-loading-text:not(.is-progress)) > img { display: none; }
+.gallery.layout-list .thumb-loading:has(.thumb-loading-text:not(.is-progress))::before {
+  content: "×" / "";
+  font-size: var(--list-font-size);
+  line-height: 1;
 }
-.gallery.layout-list .thumb-loading > .thumb-loading-text:not(.is-progress) {
-  display: block;
-  padding: 0;
+.gallery.layout-list .thumb-loading-text:not(.is-progress) {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0); /* .sr-only と同じ隠し方 */
   white-space: nowrap;
+  border: 0;
 }
 .gallery.layout-list .thumb-info {
   order: 2;
