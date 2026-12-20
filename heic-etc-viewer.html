@@ -301,6 +301,89 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .gallery.layout-tile .thumb-item:hover { transform: none; }
 
+/* ── file name list layout ──
+   通常表示と同じ .thumb-item の構造をそのまま使い、CSS だけで1行1ファイルの並びにする。
+   文字の大きさはサムネイルサイズのスライダーで変え（--list-font-size）、サムネイルは文字と同じ 1em 角で添える */
+.gallery.layout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  font-size: var(--list-font-size, 16px);
+}
+.gallery.layout-list .thumb-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  aspect-ratio: unset;
+  padding: 0.15em 0.4em;
+  background: transparent;
+  border-radius: 4px;
+  line-height: 1.4;
+  transform: none;
+  transition: none;
+}
+.gallery.layout-list .thumb-item:hover { transform: none; background: #3a3a3a; }
+.gallery.layout-list .thumb-item:focus-visible { outline-offset: 0; }
+.gallery.layout-list .thumb-item img {
+  order: 1;
+  flex: none;
+  width: 1em; height: 1em;
+  border-radius: 2px;
+}
+/* 読み込み中はサムネイルと同じ大きさの枠だけを出す */
+.gallery.layout-list .thumb-loading {
+  order: 1;
+  flex: none;
+  width: 1em; height: 1em;
+  background: var(--thumb-bg);
+  border-radius: 2px;
+  font-size: inherit;
+}
+.gallery.layout-list .thumb-loading > * { display: none; }
+/* 読み込みに失敗した時は、その旨の文言をファイル名の後ろに出す */
+.gallery.layout-list .thumb-loading:has(.thumb-loading-text:not(.is-progress)) {
+  order: 3;
+  width: auto; height: auto;
+  background: none;
+}
+.gallery.layout-list .thumb-loading > .thumb-loading-text:not(.is-progress) {
+  display: block;
+  padding: 0;
+  white-space: nowrap;
+}
+.gallery.layout-list .thumb-info {
+  order: 2;
+  position: static;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gallery.layout-list .thumb-info::before,
+.gallery.layout-list .thumb-info-dim,
+.gallery.layout-list .ext-badge,
+.gallery.layout-list .thumb-play { display: none; }
+.gallery.layout-list .thumb-info-name {
+  font-size: 1em;
+  color: var(--text);
+  background: none;
+  padding: 0;
+  opacity: 1;
+  transition: none;
+}
+/* スターの印はファイル名の後ろに。ファイル名が省略表示になっても隠れないよう縮めない */
+.gallery.layout-list .star-badge {
+  order: 4;
+  position: static;
+  flex: none;
+  min-width: 1.5em; height: 1.5em;
+  font-size: 0.8em;
+}
+.gallery.layout-list .zip-check {
+  order: 0;
+  position: static;
+  flex: none;
+}
+
 /* ── gallery ── */
 .gallery-wrap {
   flex: 1;
@@ -408,7 +491,7 @@ input[type="range"]::-webkit-slider-thumb {
   color: #fff; font-size: 13px; line-height: 1;
   pointer-events: none;
 }
-.gallery.thumb-size-large .star-badge { min-width: 24px; height: 24px; font-size: 16px; }
+.gallery.thumb-size-large:not(.layout-list) .star-badge { min-width: 24px; height: 24px; font-size: 16px; }
 /* ZIP選択モードのチェックボックス（左上）と重ならないよう、その右へずらす */
 .thumb-item:has(.zip-check) .star-badge { left: 40px; }
 .heic-badge      { background: #4D5FCC; }
@@ -1606,6 +1689,7 @@ const I18N = {
     'sort.type': 'Type',
     'slider.label': 'Thumbnail size',
     'layout.toTile': 'Switch to tile view',
+    'layout.toList': 'Switch to file name list',
     'layout.toDefault': 'Switch to default view',
     'reload.label': 'Reload (clear cache)',
     'reload.title': 'Reload',
@@ -1945,6 +2029,7 @@ const I18N = {
     'sort.type': 'ファイル形式',
     'slider.label': 'サムネイルサイズ',
     'layout.toTile': 'タイル表示に切り替え',
+    'layout.toList': 'ファイル名一覧に切り替え',
     'layout.toDefault': '通常表示に切り替え',
     'reload.label': 'キャッシュをクリアしてリロード',
     'reload.title': 'リロード',
@@ -3737,7 +3822,7 @@ let currentIdx     = 0;
 let lbCurrentSubject = 'image'; // ライトボックスの「Convert to...」が今どちら向けの中身かを覚えておく
 let diffPairMap = null; // Map<baseName, {left: entry, right: entry}> or null（画像Diffモード用）
 
-let layoutMode = 'grid'; // 'grid' | 'tile'
+let layoutMode = 'grid'; // 'grid' | 'tile' | 'list'（ボタンを押すたびにこの順に切り替わる）
 const aspectRatioCache = new Map(); // filename → aspect ratio (populated as thumbs load)
 let _tileRelayoutTimer = null;
 
@@ -4392,6 +4477,7 @@ async function startHoverPlay(item, entry) {
 function attachHoverPlay(item, entry) {
   const enter = () => {
     if (!hoverPlayEnabled) return;
+    if (layoutMode === 'list') return; // ファイル名一覧のサムネイルは文字と同じ大きさなので動かさない
     stopHoverPlay(); // 直前のサムネの再生を確実に終わらせてから始める
     hoverPlayTimer = setTimeout(() => {
       hoverPlayTimer = null;
@@ -5526,6 +5612,13 @@ function updateThumbSizeClass() {
   gallery.classList.toggle('thumb-size-min', size <= 80);
 }
 
+// ファイル名一覧の文字の大きさ。スライダーの範囲（80〜300）を 16〜32px に対応させる
+function listFontSize() {
+  const min = parseInt(sizeSlider.min), max = parseInt(sizeSlider.max);
+  const ratio = (parseInt(sizeSlider.value) - min) / (max - min);
+  return Math.round(16 + ratio * 16);
+}
+
 function renderGallery({ preserveScroll = false } = {}) {
   stopHoverPlay(); // 再描画で消えるサムネの再生を残さない
   updateThumbSizeClass();
@@ -5567,7 +5660,7 @@ function renderGallery({ preserveScroll = false } = {}) {
   }
 
   if (filteredFiles.length === 0) {
-    gallery.classList.remove('layout-tile');
+    gallery.classList.remove('layout-tile', 'layout-list');
     const div = document.createElement('div');
     div.className = 'no-images';
     div.textContent = raw.length === 0
@@ -5584,14 +5677,18 @@ function renderGallery({ preserveScroll = false } = {}) {
   }
 
   if (layoutMode === 'tile') {
+    gallery.classList.remove('layout-list');
     gallery.classList.add('layout-tile');
     renderTileGallery(myGeneration);
     galleryWrap.scrollTop = savedScrollTop;
     return;
   }
 
+  // 通常表示とファイル名一覧は同じ要素を作り、見た目の違いは CSS（.layout-list）で出す
   gallery.classList.remove('layout-tile');
+  gallery.classList.toggle('layout-list', layoutMode === 'list');
   gallery.style.setProperty('--thumb-size', sizeSlider.value + 'px');
+  gallery.style.setProperty('--list-font-size', listFontSize() + 'px');
   const jobs = [];
   filteredFiles.forEach((entry, i) => {
     const name = entry.name||'';
@@ -8018,6 +8115,8 @@ sizeSlider.addEventListener('input', () => {
   updateThumbSizeClass();
   if (layoutMode === 'grid') {
     gallery.style.setProperty('--thumb-size', sizeSlider.value+'px');
+  } else if (layoutMode === 'list') {
+    gallery.style.setProperty('--list-font-size', listFontSize() + 'px');
   } else {
     renderGallery();
   }
@@ -8090,15 +8189,17 @@ filterOptStarred.addEventListener('click', () => {
 // レイアウト切替ボタンの title / aria-label を状態と言語に合わせて更新する
 function updateLayoutToggleLabels() {
   const btn = document.getElementById('btnLayoutToggle');
-  const label = t(layoutMode === 'tile' ? 'layout.toDefault' : 'layout.toTile');
+  // 押した時に切り替わる先を示す（通常表示 → タイル表示 → ファイル名一覧 → 通常表示）
+  const label = t({ grid: 'layout.toTile', tile: 'layout.toList', list: 'layout.toDefault' }[layoutMode]);
   btn.title = label;
   btn.setAttribute('aria-label', label);
 }
 
+const LAYOUT_NEXT = { grid: 'tile', tile: 'list', list: 'grid' };
 document.getElementById('btnLayoutToggle').addEventListener('click', () => {
-  layoutMode = layoutMode === 'grid' ? 'tile' : 'grid';
+  layoutMode = LAYOUT_NEXT[layoutMode];
   updateLayoutToggleLabels();
-  document.getElementById('btnLayoutToggle').classList.toggle('is-active', layoutMode === 'tile');
+  document.getElementById('btnLayoutToggle').classList.toggle('is-active', layoutMode !== 'grid');
   renderGallery();
 });
 
