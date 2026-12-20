@@ -318,12 +318,14 @@ input[type="range"]::-webkit-slider-thumb {
   aspect-ratio: unset;
   padding: 0.15em 0.4em;
   background: transparent;
+  /* hover で白い枠を出す。行の高さが変わらないよう、ふだんは透明の枠を確保しておく */
+  border: 1px solid transparent;
   border-radius: 4px;
   line-height: 1.4;
   transform: none;
   transition: none;
 }
-.gallery.layout-list .thumb-item:hover { transform: none; background: #3a3a3a; }
+.gallery.layout-list .thumb-item:hover { transform: none; border-color: #fff; }
 .gallery.layout-list .thumb-item:focus-visible { outline-offset: 0; }
 .gallery.layout-list .thumb-item img {
   order: 1;
@@ -815,7 +817,7 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 .lb-star-btn[hidden] { display: none; }
-.lb-star-btn:hover { background: #3a3a3a; }
+.lb-star-btn:hover { background: #6c6c6c; } /* .btn-icon 等と揃える */
 .lb-star-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .convert-group select {
   background: var(--bg-card);
@@ -5612,11 +5614,12 @@ function updateThumbSizeClass() {
   gallery.classList.toggle('thumb-size-min', size <= 80);
 }
 
-// ファイル名一覧の文字の大きさ。スライダーの範囲（80〜300）を 16〜32px に対応させる
+// ファイル名一覧の文字の大きさ。スライダーの範囲（80〜300、5段階）を 12〜20px（2px刻み）に対応させる。
+// 中央（初期値）が標準の16px。それより小さい段は、ユーザーが自分で選んだ場合に限られる
 function listFontSize() {
   const min = parseInt(sizeSlider.min), max = parseInt(sizeSlider.max);
   const ratio = (parseInt(sizeSlider.value) - min) / (max - min);
-  return Math.round(16 + ratio * 16);
+  return Math.round(12 + ratio * 8);
 }
 
 function renderGallery({ preserveScroll = false } = {}) {
@@ -5878,7 +5881,7 @@ async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
         badge.title = `Multi-size ICO (${count} sizes)`;
       }
       const img = document.createElement('img');
-      img.alt = file.name; img.loading = 'lazy';
+      img.alt = ''; img.loading = 'lazy';
       img.onload = () => {
         if (generation !== galleryGeneration) return;
         if (loading.parentNode===item) loading.remove();
@@ -5897,7 +5900,7 @@ async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
       return;
     }
     const img = document.createElement('img');
-    img.alt = file.name; img.loading = 'lazy';
+    img.alt = ''; img.loading = 'lazy';
     img.onload = () => {
       if (generation !== galleryGeneration) return;
       if (loading.parentNode===item) loading.remove();
@@ -5930,7 +5933,7 @@ async function loadThumbBody(entry, item, loading, generation, resolvedFile) {
 
 function applyThumbImage(item, loading, url, dim, realType, filename, icoCount) {
   const img = document.createElement('img');
-  img.alt = filename; img.loading = 'lazy';
+  img.alt = ''; img.loading = 'lazy';
   img.onload = () => {
     if (loading.parentNode===item) loading.remove();
     const dimEl = item.querySelector('[data-dim]');
@@ -5959,7 +5962,7 @@ async function loadPdfThumb(file, item, loading, key, generation, pkey) {
   if (key && thumbCache.has(key)) {
     const cached = thumbCache.get(key);
     const img = document.createElement('img');
-    img.alt = file.name;
+    img.alt = '';
     img.onload = () => { if (loading.parentNode===item) loading.remove(); };
     img.src = cached.url;
     item.insertBefore(img, item.firstChild);
@@ -5991,7 +5994,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
     if (aspectRatioCache.get(file.name) !== pdfR) { aspectRatioCache.set(file.name, pdfR); scheduleRelayout(); }
     thumbPersistPut(key, pkey, { blob: thumbBlob, dim, ratio: pdfR });
     const img = document.createElement('img');
-    img.alt = file.name;
+    img.alt = '';
     img.onload = () => {
       if (generation !== galleryGeneration) return;
       if (loading.parentNode===item) loading.remove();
@@ -6192,7 +6195,7 @@ async function loadVideoThumb(file, item, loading, key, generation, entry, pkey)
   if (key && thumbCache.has(key)) {
     const cached = thumbCache.get(key);
     const img = document.createElement('img');
-    img.alt = file.name;
+    img.alt = '';
     img.onload = () => { if (loading.parentNode===item) loading.remove(); };
     img.src = cached.url;
     item.insertBefore(img, item.firstChild);
@@ -6216,7 +6219,7 @@ async function loadVideoThumb(file, item, loading, key, generation, entry, pkey)
     const thumbUrl = URL.createObjectURL(blob);
     objectURLs.push(thumbUrl);
     const img = document.createElement('img');
-    img.alt = file.name;
+    img.alt = '';
     img.onload = () => { if (loading.parentNode===item) loading.remove(); };
     img.src = thumbUrl;
     item.insertBefore(img, item.firstChild);
