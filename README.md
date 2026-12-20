@@ -15,7 +15,7 @@ A single-file local image/video viewer and converter with HEIC, PDF, and ICO sup
 ### Folders & gallery
 
 - WAI-ARIA APG-compliant folder tree (fully keyboard operable) and folder drag & drop
-- Two gallery layouts: the default grid, and a justified tile view that packs thumbnails edge-to-edge row by row while preserving their aspect ratios — thumbnail size is adjustable in both
+- Three gallery layouts: the default grid, a justified tile view that packs thumbnails edge-to-edge row by row while preserving their aspect ratios, and a file name list with small thumbnails — thumbnail size (text size in the list) is adjustable in all of them
 - Thumbnail caching, saved in the browser so thumbnails show right away the next time (saved by hand per folder, or automatically when auto-save is enabled in Settings); video thumbnails automatically pick a representative frame, skipping dark or fade-in openings
 - Video thumbnails play muted, at thumbnail size, while the pointer or keyboard focus rests on them — switchable in Settings, and off by default when the system asks for reduced motion
 - Files whose extension doesn't match their content (e.g. a `.heic` file that is really a JPEG) are detected and handled by their real format
@@ -89,15 +89,19 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.37.0] - 2026-12-06
+### [3.38.0] - 2026-12-20
 
 #### Added
 
-- A file info button in the lightbox header (the I key also opens it). It shows the file name, format, dimensions, duration (videos), file size, and last-modified time. For JPEG, HEIC/HEIF, and TIFF, it also shows EXIF data such as the date taken, camera, lens, exposure settings, and location (for PNG, WebP, and AVIF, only when the file has EXIF data). The info shown can be copied as JSON. A playing video pauses while the file info is open and resumes when it is closed. Not available in image diff mode or during a slideshow
+- A file name list view in the gallery. The layout button in the header now switches between the default view, the tile view, and the file name list in turn. The list shows one file per row, with a thumbnail the size of the text in front of the file name; a file name too long for the gallery width is cut off with an ellipsis. Clicking a file opens it in the lightbox, as in the other views. The thumbnail size slider changes the text size (12px to 20px, 16px in the middle). Videos do not play on hover in this view. A thumbnail that is still loading shows a spinner, and one that failed to load or cannot be played shows a red ×
 
 #### Changed
 
-- Gray text buttons in dialogs, such as the buttons in the Settings dialog, now have a white border like the other buttons, and larger text (16px). Previously, the border was a faint gray
+- The star button in the lightbox now turns the same gray as the other buttons on hover. Previously, the change was faint
+
+#### Fixed
+
+- When some images failed to load in the gallery, the message was in English even when the UI was in Japanese
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -120,7 +124,7 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 ### フォルダとギャラリー
 
 - WAI-ARIA APG準拠のフォルダツリー（キーボード操作に完全対応）と、フォルダのドラッグ＆ドロップ
-- ギャラリーは通常のグリッド表示に加え、縦横比を保ったままサムネイルを行ごとに隙間なく敷き詰めるタイル表示に切り替え可能。サムネイルサイズはどちらの表示でも調整できる
+- ギャラリーは通常のグリッド表示に加え、縦横比を保ったままサムネイルを行ごとに隙間なく敷き詰めるタイル表示と、小さなサムネイル付きのファイル名一覧に切り替え可能。サムネイルサイズ（ファイル名一覧では文字の大きさ）はどの表示でも調整できる
 - サムネイルのキャッシュ。ブラウザに保存し、次に開いたときもすぐに表示する（フォルダごとに手動で保存するか、設定で自動保存を有効にする）。動画のサムネイルは冒頭の暗転やフェードインを避けて代表フレームを自動選択
 - 動画のサムネイルは、マウスカーソルまたはキーボードフォーカスがある間、サムネイルのサイズのまま無音で再生。設定で切り替え可能（OSのモーション低減設定が有効な場合は初期値OFF）
 - 拡張子と中身が食い違うファイル（例：中身がJPEGの `.heic`）は、実際の形式を検出して扱う
@@ -194,15 +198,19 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.37.0] - 2026-12-06
+### [3.38.0] - 2026-12-20
 
 #### 追加
 
-- ライトボックスのヘッダーに、ファイル情報のボタン（I キーでも開ける）。ファイル名・形式・画角・再生時間（動画）・ファイルサイズ・更新日時を表示する。JPEG・HEIC/HEIF・TIFF では、撮影日時・機種・レンズ・露出の設定・位置情報などの EXIF も表示する（PNG・WebP・AVIF は、EXIF がある場合のみ）。表示した内容は JSON 形式でコピーできる。再生中の動画は、ファイル情報を開いている間は一時停止し、閉じると再生を再開する。画像 Diff 表示中とスライドショー中は使えない
+- ギャラリーに、ファイル名一覧の表示。ヘッダーのレイアウト切り替えボタンで、通常表示・タイル表示・ファイル名一覧の順に切り替わる。ファイル名一覧は1行に1ファイルで、ファイル名の前に文字と同じ大きさのサムネイルを添える。ギャラリーの幅に収まらないファイル名は、末尾を「…」で省略する。ファイルをクリックするとライトボックスで開くのは、ほかの表示と同じ。サムネイルサイズのスライダーで、文字の大きさが変わる（12px〜20px、中央が16px）。この表示では、動画のホバー再生はしない。読み込み中のサムネイルにはスピナーを、読み込みに失敗したものや再生できないものには赤い×を出す
 
 #### 変更
 
-- 設定ダイアログのボタンなど、ダイアログの中の灰色の文字のボタンの枠線を、ほかのボタンと同じ白にし、文字を大きく（16px）した。これまでは、枠線が薄い灰色だった
+- ライトボックスのスターのボタンにマウスを乗せた時、ほかのボタンと同じ灰色になるようにした。これまでは、色の変化が小さかった
+
+#### 修正
+
+- ギャラリーで一部の画像の読み込みに失敗した時、日本語表示でもメッセージが英語になっていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 

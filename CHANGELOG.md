@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.38.0] - 2026-12-20
+
+### Added
+
+- A file name list view in the gallery. The layout button in the header now switches between the default view, the tile view, and the file name list in turn. The list shows one file per row, with a thumbnail the size of the text in front of the file name; a file name too long for the gallery width is cut off with an ellipsis. Clicking a file opens it in the lightbox, as in the other views. The thumbnail size slider changes the text size (12px to 20px, 16px in the middle). Videos do not play on hover in this view. A thumbnail that is still loading shows a spinner, and one that failed to load or cannot be played shows a red ×
+
+### Changed
+
+- The star button in the lightbox now turns the same gray as the other buttons on hover. Previously, the change was faint
+
+### Fixed
+
+- When some images failed to load in the gallery, the message was in English even when the UI was in Japanese
+
 ## [3.37.0] - 2026-12-06
 
 ### Added
@@ -910,6 +924,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.38.0] - 2026-12-20
+
+### 追加
+
+- ギャラリーに、ファイル名一覧の表示。ヘッダーのレイアウト切り替えボタンで、通常表示・タイル表示・ファイル名一覧の順に切り替わる。ファイル名一覧は1行に1ファイルで、ファイル名の前に文字と同じ大きさのサムネイルを添える。ギャラリーの幅に収まらないファイル名は、末尾を「…」で省略する。ファイルをクリックするとライトボックスで開くのは、ほかの表示と同じ。サムネイルサイズのスライダーで、文字の大きさが変わる（12px〜20px、中央が16px）。この表示では、動画のホバー再生はしない。読み込み中のサムネイルにはスピナーを、読み込みに失敗したものや再生できないものには赤い×を出す
+
+### 変更
+
+- ライトボックスのスターのボタンにマウスを乗せた時、ほかのボタンと同じ灰色になるようにした。これまでは、色の変化が小さかった
+
+### 修正
+
+- ギャラリーで一部の画像の読み込みに失敗した時、日本語表示でもメッセージが英語になっていた
 
 ## [3.37.0] - 2026-12-06
 
