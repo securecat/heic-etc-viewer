@@ -343,6 +343,11 @@ input[type="range"]::-webkit-slider-thumb {
   font-size: inherit;
 }
 .gallery.layout-list .thumb-loading > * { display: none; }
+/* サムネイルの img は表示できる前に差し込まれ、読み込み中の枠は img の読み込み完了後に消える。
+   その間に 1em 角が2つ並んでファイル名がずれないよう、img が入った時点で枠を隠す
+   （img にも同じ背景色を敷いて、表示されるまでは枠と同じ見た目にする）。読込失敗の文言は隠さない */
+.gallery.layout-list .thumb-item img { background: var(--thumb-bg); }
+.gallery.layout-list .thumb-item > img ~ .thumb-loading:not(:has(.thumb-loading-text:not(.is-progress))) { display: none; }
 /* 読み込みに失敗した時は、その旨の文言をファイル名の後ろに出す */
 .gallery.layout-list .thumb-loading:has(.thumb-loading-text:not(.is-progress)) {
   order: 3;
