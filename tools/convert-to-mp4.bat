@@ -1,8 +1,7 @@
 @echo off
 setlocal
 rem Convert every WMV, AVI, and MKV file in the current folder and its subfolders to MP4.
-rem MKV files are converted even when HeV can play them, because HeV converts them in the
-rem browser before playing, which takes a while for large files (around 1 GB or more).
+rem This includes MKV files whose video HeV cannot play, such as MPEG-2 from DVDs.
 rem Usage: open a terminal in the folder to convert, and run convert-to-mp4.bat.
 rem Output: "video.mp4" next to each original. The originals are not changed or deleted.
 rem Files that already have an MP4 with the same name are skipped, so it is safe to run again.
