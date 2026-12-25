@@ -24,7 +24,7 @@ A single-file local image/video viewer and converter with HEIC, PDF, and ICO sup
 ### Lightbox
 
 - Images and videos open "as large as possible" by default, with an actual-size (1:1) toggle and scrolling for media that doesn't fit
-- Drag-to-select zoom, 90° rotation, checker background (for checking transparency and frame boundaries), video loop, and slideshow mode
+- Drag-to-select zoom (saving while zoomed saves only the zoomed area, so it also works for cropping), 90° rotation, checker background (for checking transparency and frame boundaries), video loop, and slideshow mode
 - Image diff: open a parent folder containing two subfolders with matching filenames to compare both versions with a mouse-driven divider
 - File info: dimensions, file size, last-modified time, and EXIF data (date taken, camera, lens, exposure settings, location), copyable as JSON
 - WMV, AVI, and MKV are converted to MP4 in your browser and then played — WMV and AVI on a button press, MKV automatically in the background when opened
@@ -133,7 +133,7 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 ### ライトボックス
 
 - 静止画・動画とも「できるだけ大きく」表示がデフォルト。原寸表示（1:1）への切り替えと、収まらない場合のスクロールに対応
-- ドラッグで範囲選択するズーム、90度回転、市松模様背景（透過や画角の確認に）、動画のループ再生、スライドショーモード
+- ドラッグで範囲選択するズーム（ズーム中に保存すると、ズームした範囲だけを保存するので、トリミングにも使える）、90度回転、市松模様背景（透過や画角の確認に）、動画のループ再生、スライドショーモード
 - 画像Diff：同名ファイルを持つ2つのサブフォルダの親フォルダを開くと、マウス追従の境界線で両バージョンを重ねて比較できる
 - ファイル情報：画角・ファイルサイズ・更新日時と、EXIF（撮影日時・機種・レンズ・露出の設定・位置情報）を表示。JSON形式でコピーできる
 - WMV・AVI・MKVはブラウザ内でMP4に変換して再生（WMV・AVIはボタン操作で、MKVは開くと自動でバックグラウンド変換）
