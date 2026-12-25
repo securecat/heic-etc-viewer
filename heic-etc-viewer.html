@@ -918,13 +918,6 @@ input[type="range"]::-webkit-slider-thumb {
 .convert-group .convert-error {
   font-size: 14px; color: #FF8A8A; white-space: nowrap;
 }
-/* ズーム確定中の「ズーム範囲だけを保存」の案内。画像の上に重なることもあるので不透過の座布団を敷く */
-.convert-group .lb-crop-note {
-  font-size: 16px; color: var(--text); white-space: nowrap;
-  background: var(--bg-card);
-  border-radius: var(--radius);
-  padding: 3px 8px;
-}
 /* エラー・完了メッセージには不透過の座布団を敷く。ヘッダー部・下端部では
    下に他のテキストが重なって読みにくくなることがあり、「コピーしました」は
    画像の上に出ることがあるため（:not(:empty) で空の時は箱を出さない） */
@@ -1655,8 +1648,6 @@ input[type="range"]::-webkit-slider-thumb {
           <ul class="lb-fmt-list" id="lbFmtList" role="menu" aria-busy="true" hidden></ul>
         </div>
         <button class="btn" id="lbConvertDownload" data-i18n="convert.downloadTextLb" data-i18n-attr="aria-label:convert.download" aria-label="Download">📄Download</button>
-        <!-- ズーム確定中、保存がズーム範囲の切り出し（トリミング）になることを示す -->
-        <span class="lb-crop-note" id="lbCropNote" data-i18n="convert.cropNote" hidden>Saves only the zoomed area</span>
         <span class="convert-error" id="lbConvertError" aria-live="polite"></span>
       </div>
     </div>
@@ -1702,7 +1693,8 @@ const I18N = {
     'convert.format': 'Convert to format',
     'convert.download': 'Download',
     'convert.downloadTextLb': '📄Download',
-    'convert.cropNote': 'Saves only the zoomed area',
+    'convert.downloadCrop': 'Download zoomed area',
+    'convert.downloadCropTextLb': '📄Download zoomed area',
     'filter.ph': 'Filter...',
     'filter.label': 'Filter by filename, or choose Starred',
     'filter.listLabel': 'Filters',
@@ -2044,7 +2036,8 @@ const I18N = {
     'convert.format': '変換先の形式',
     'convert.download': 'ダウンロード',
     'convert.downloadTextLb': '📄ダウンロード',
-    'convert.cropNote': 'ズームしている範囲だけを保存',
+    'convert.downloadCrop': 'ズーム範囲をダウンロード',
+    'convert.downloadCropTextLb': '📄ズーム範囲をダウンロード',
     'filter.ph': '絞り込み...',
     'filter.label': 'ファイル名で絞り込む、またはスター付きを選ぶ',
     'filter.listLabel': '絞り込み',
@@ -6822,7 +6815,6 @@ function closeLightbox() {
   updateLbFmtButtonLabel();
   document.getElementById('lbConvertError').textContent = '';
   updateLbConvertButton();
-  updateLbCropNote();
   const lbVideo = document.getElementById('lbVideo');
   lbVideo.pause(); lbVideo.src = '';
   document.getElementById('lbImg').src = '';
@@ -7267,7 +7259,7 @@ function commitZoomRect(vx, vy, rw, rh, byKeyboard = false) {
   media.style.visibility = 'hidden';
 
   zoomed = true;
-  updateLbCropNote();
+  updateLbConvertButton();
   const canvasFocused = document.activeElement === zoomCanvas;
   zoomCanvas.classList.remove('active');
   setZoomBtnLabel('lb.zoomRelease');
@@ -7710,7 +7702,7 @@ function resetZoom() {
     media.style.top  = '';
   }
   currentZoom = null;
-  updateLbCropNote();
+  updateLbConvertButton();
   if (zoomMode) setZoomBtnLabel('lb.zoomExit');
 }
 
@@ -8654,7 +8646,6 @@ async function selectLbFmt(value, preview) {
   lbFmtPreview = preview;
   updateLbFmtButtonLabel();
   updateLbConvertButton();
-  updateLbCropNote();
   // 前の操作のエラーメッセージを引きずらない（どの操作のエラーか判別できなくなるため）
   document.getElementById('lbConvertError').textContent = '';
   if (preview) {
@@ -8765,28 +8756,23 @@ document.getElementById('lbFmtMenu').addEventListener('focusout', e => {
   if (!next || !document.getElementById('lbFmtMenu').contains(next)) closeLbFmtMenu(false);
 });
 
-// 「Alt text」選択中はDownloadボタンの表記を生成系に切り替える
-function updateLbConvertButton() {
-  const btn = document.getElementById('lbConvertDownload');
-  const isAlt = lbFmtValue === 'alt';
-  btn.textContent = t(isAlt ? 'alt.generateText' : 'convert.downloadTextLb');
-  btn.setAttribute('aria-label', t(isAlt ? 'alt.generateLabel' : 'convert.download'));
+// ズーム確定中は、変換保存がズーム範囲の切り出しになる（画像の変換と、動画のサムネイル保存）
+const LB_NO_CROP_FMTS = ['alt', 'sound', 'rotate-90', 'rotate-180', 'rotate-270', 'pdf-split'];
+function lbConvertCrops() {
+  const entry = zoomed ? filteredFiles[currentIdx] : null;
+  if (!entry) return false;
+  return lbFmtValue === 'thumbnail'
+    ? isPlayableVideo(entry)
+    : !LB_NO_CROP_FMTS.includes(lbFmtValue) && isConvertible(entry.name);
 }
 
-// ズーム確定中は、変換保存がズーム範囲の切り出しになる（画像の変換と、動画のサムネイル保存）。
-// トリミングとして使えることが分かるよう、その場合だけダウンロードボタンの隣に案内を出す
-const LB_NO_CROP_FMTS = ['alt', 'sound', 'rotate-90', 'rotate-180', 'rotate-270', 'pdf-split'];
-function updateLbCropNote() {
-  const note = document.getElementById('lbCropNote');
+// Downloadボタンの表記を、選択中の形式とズーム状態に合わせる。
+// 「Alt text」選択中は生成系に、ズーム範囲の切り出しになる時は「ズーム範囲をダウンロード」にする
+function updateLbConvertButton() {
   const btn = document.getElementById('lbConvertDownload');
-  const entry = zoomed ? filteredFiles[currentIdx] : null;
-  const crops = !!entry && (lbFmtValue === 'thumbnail'
-    ? isPlayableVideo(entry)
-    : !LB_NO_CROP_FMTS.includes(lbFmtValue) && isConvertible(entry.name));
-  note.hidden = !crops;
-  // 隠れた要素も aria-describedby で参照すると読まれてしまうので、出している間だけ結びつける
-  if (crops) btn.setAttribute('aria-describedby', 'lbCropNote');
-  else btn.removeAttribute('aria-describedby');
+  const kind = lbFmtValue === 'alt' ? 'alt' : lbConvertCrops() ? 'crop' : 'plain';
+  btn.textContent = t({ alt: 'alt.generateText', crop: 'convert.downloadCropTextLb', plain: 'convert.downloadTextLb' }[kind]);
+  btn.setAttribute('aria-label', t({ alt: 'alt.generateLabel', crop: 'convert.downloadCrop', plain: 'convert.download' }[kind]));
 }
 
 document.getElementById('lbConvertDownload').addEventListener('click', async () => {
