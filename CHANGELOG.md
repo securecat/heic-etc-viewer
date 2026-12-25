@@ -2,11 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-## [3.39.0] - 2026-12-25
+## [3.38.1] - 2026-12-25
 
-### Added
+### Changed
 
-- A note "Saves only the zoomed area" next to the Download button of "Convert to..." in the lightbox. It appears while an image or video is zoomed in and the chosen format saves only the zoomed area, so zooming in and saving can be used to crop an image
+- "Convert to..." in the lightbox now shows "Saves only the zoomed area" next to the Download button while an image or video is zoomed in and the chosen format saves only the zoomed area, so it is clear that zooming in and saving crops the image
 
 ## [3.38.0] - 2026-12-20
 
@@ -931,11 +931,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 # 更新履歴
 
-## [3.39.0] - 2026-12-25
+## [3.38.1] - 2026-12-25
 
-### 追加
+### 変更
 
-- ライトボックスの「変換...」のダウンロードボタンの横に、「ズームしている範囲だけを保存」という案内。画像や動画をズームしていて、選んだ形式がズームしている範囲だけを保存するものの時に出る。ズームして保存すれば、画像のトリミングに使える
+- ライトボックスの「変換...」で、画像や動画をズームしていて、選んだ形式がズームしている範囲だけを保存するものの時、ダウンロードボタンの横に「ズームしている範囲だけを保存」と表示するようにした。ズームして保存すれば画像をトリミングできることが分かるように
 
 ## [3.38.0] - 2026-12-20
 
