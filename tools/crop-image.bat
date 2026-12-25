@@ -15,8 +15,8 @@ rem Position (optional): where the area is placed, and what +LEFT+TOP counts fro
 rem       center, north (top), south (bottom), east (right), west (left), northeast, northwest, southeast, southwest
 rem Target files: JPEG, PNG, WebP, GIF, TIFF, BMP, AVIF, HEIC, and HEIF.
 rem Output: "photo-crop.jpg" (same type as the original; HEIC and HEIF are saved as JPEG) next to each original.
-rem The originals are not changed. Files that already have a "-crop" file next to them, and "-crop" files
-rem themselves, are skipped, so it is safe to run again (delete the "-crop" files to crop them again with another area).
+rem The originals are not changed. A "-crop" file that already exists is replaced, so running it again with
+rem another area crops the images again. "-crop" files themselves are skipped.
 rem The rotation of photos taken in portrait orientation is applied before cropping, so the area is counted
 rem on the image as it is shown.
 
@@ -80,9 +80,17 @@ set "outext=!ext!"
 if /i "!ext!"==".heic" set "outext=.jpg"
 if /i "!ext!"==".heif" set "outext=.jpg"
 set "out=!base!-crop!outext!"
-if exist "!out!" goto :done
-echo Crop: !file!
-magick "!file!" -auto-orient !grav! -crop !geom! +repage "!out!"
+rem Write to a temporary file first, so that a failure does not destroy an earlier "-crop" file.
+rem Its name also ends in "-crop", so that the folder loop skips it if it comes across it.
+set "partial=!base!.tmp-crop!outext!"
+if exist "!out!" (echo Crop [replace]: !file!) else echo Crop: !file!
+magick "!file!" -auto-orient !grav! -crop !geom! +repage "!partial!"
+if errorlevel 1 goto :failed
+rem An area entirely outside the image is only a warning for ImageMagick, which then saves a 1x1 image
+set "size="
+for /f %%s in ('magick identify -format "%%wx%%h" "!partial!"') do set "size=%%s"
+if "!size!"=="1x1" goto :failed
+move /y "!partial!" "!out!" >nul
 if errorlevel 1 goto :failed
 goto :eof
 
@@ -91,12 +99,8 @@ rem Said only for a single file; in a folder, every "-crop" file would be listed
 if defined single echo Skip [output of this bat]: !nameext!
 goto :eof
 
-:done
-echo Skip [already cropped]: !nameext!
-goto :eof
-
 :failed
-rem Remove the unfinished file, so that the next run tries again
-if exist "!out!" del "!out!"
+rem Remove the unfinished file; an earlier "-crop" file is left as it was
+if exist "!partial!" del "!partial!"
 echo Failed: !file!
 goto :eof
