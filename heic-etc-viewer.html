@@ -8759,7 +8759,8 @@ document.getElementById('lbFmtMenu').addEventListener('focusout', e => {
 // ズーム確定中は、変換保存がズーム範囲の切り出しになる（画像の変換と、動画のサムネイル保存）
 const LB_NO_CROP_FMTS = ['alt', 'sound', 'rotate-90', 'rotate-180', 'rotate-270', 'pdf-split'];
 function lbConvertCrops() {
-  const entry = zoomed ? filteredFiles[currentIdx] : null;
+  // 形式を選ぶまでは何を保存するか決まっていないので、切り出しとはみなさない
+  const entry = zoomed && lbFmtValue ? filteredFiles[currentIdx] : null;
   if (!entry) return false;
   return lbFmtValue === 'thumbnail'
     ? isPlayableVideo(entry)
