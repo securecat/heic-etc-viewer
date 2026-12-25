@@ -1,10 +1,12 @@
 # Command-line tools
 
-Batch files for Windows that go with [HEIC etc Viewer](../README.md), for tasks that are clearly faster and lighter with native [FFmpeg](https://ffmpeg.org/) or ImageMagick than in the browser.
+Batch files for Windows that go with [HEIC etc Viewer](../README.md), for tasks that are clearly faster and lighter with native FFmpeg or ImageMagick than in the browser.
 
 ## Requirements
 
-Install FFmpeg so that `ffmpeg` and `ffprobe` can be run from the command line. crop-image.bat uses [ImageMagick](https://imagemagick.org/) instead; install it so that `magick` can be run from the command line. Adding this folder to `PATH` lets you run the batch files from any folder.
+- Videos are processed with [FFmpeg](https://ffmpeg.org/). Install it so that `ffmpeg` and `ffprobe` can be run from the command line.
+- Images are processed with [ImageMagick](https://imagemagick.org/). Install it so that `magick` can be run from the command line.
+- Adding the `tools/` folder to `PATH` lets you run the batch files from any folder.
 
 ## Tools
 
@@ -18,11 +20,13 @@ Install FFmpeg so that `ffmpeg` and `ffprobe` can be run from the command line. 
 
 # コマンドラインツール
 
-[HEIC etc Viewer](../README.md) と組み合わせて使う、Windows 用のバッチファイルです。ブラウザで処理するより、ネイティブの [FFmpeg](https://ffmpeg.org/) や ImageMagick で処理したほうが明らかに速く、軽く済む作業のためのものです。
+[HEIC etc Viewer](../README.md) と組み合わせて使う、Windows 用のバッチファイルです。ブラウザで処理するより、ネイティブの FFmpeg や ImageMagick で処理したほうが明らかに速く、軽く済む作業のためのものです。
 
 ## 必要なもの
 
-FFmpeg をインストールし、`ffmpeg` と `ffprobe` をコマンドラインから実行できるようにしておいてください。crop-image.bat は FFmpeg ではなく [ImageMagick](https://imagemagick.org/) を使うので、こちらもインストールして `magick` を実行できるようにしておいてください。このフォルダを `PATH` に追加しておくと、どのフォルダからでもバッチファイルを実行できます。
+- 動画の処理には [FFmpeg](https://ffmpeg.org/) を使います。インストールし、`ffmpeg` と `ffprobe` をコマンドラインから実行できるようにしておいてください。
+- 静止画の処理には [ImageMagick](https://imagemagick.org/) を使います。インストールして `magick` を実行できるようにしておいてください。
+- `tools/` フォルダを `PATH` に追加しておくと、どのフォルダからでもバッチファイルを実行できます。
 
 ## ツール
 

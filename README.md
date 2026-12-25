@@ -63,7 +63,7 @@ Built as a single HTML file with no build tools or package dependencies.
 
 ## Command-line tools
 
-The [tools/](tools/) folder has batch files for Windows, for tasks that are clearly faster and lighter with native [FFmpeg](https://ffmpeg.org/) than in the browser, such as converting long videos and rotating large ones. See [its own README](tools/README.md) for details.
+The [tools/](tools/) folder has batch files for Windows: tools for tasks that are clearly faster and lighter on the command line with native image and video software than in HeV. See [its own README](tools/README.md) for details.
 
 ## Installation
 
@@ -164,7 +164,7 @@ HEIC、PDF、ICOに対応した、単一ファイルで動作するローカル�
 
 ## コマンドラインツール
 
-[tools/](tools/) フォルダに、Windows 用のバッチファイルを置いています。長い動画の変換や大きな動画の回転など、ブラウザで処理するより、ネイティブの [FFmpeg](https://ffmpeg.org/) で処理したほうが明らかに速く、軽く済む作業のためのものです。詳細は[ツール側のREADME](tools/README.md)を参照してください。
+[tools/](tools/) フォルダに、Windows 用のバッチファイルを置いています。HeV上で処理するより、ネイティブの画像・動画ソフトを用いてCLIで処理したほうが明らかに速く、軽く済む作業のためのツール群です。詳細は[ツール側のREADME](tools/README.md)を参照してください。
 
 ## インストール
 
