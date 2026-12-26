@@ -17,7 +17,7 @@ node .claude/skills/verify/scripts/smoke.cjs <スクリーンショットの出�
 
 - 出力先はリポジトリの外か、gitignore済みの `work/` の中にする
 - フォルダを渡すと、中の全ファイルのサムネイルが出るかも確かめる。HEIC・PDF・TIFF・動画の処理を変えたときは、その形式の実物を入れたフォルダを必ず渡す。基本動作で使うのはPNG・JPEG・WebPだけのため
-- Playwrightが必要。見つからなければ、リポジトリの依存には加えず、入れてよいかをユーザーに聞く
+- Playwrightが必要。見つからなければ、入れてよいかをユーザーに聞いてから、`npm install --no-save playwright` と `npx playwright install chromium` で入れる。スクリプトはリポジトリの `node_modules` から読み込むので、グローバルに入れても見つからない。`--no-save` を付けて、リポジトリの依存（`package.json`）には加えない。`npm ci` は `node_modules` を作り直して Playwright も消すので、`npm ci` が要るときは先に済ませておく
 - `NOTE` に出た外部ファイルは、ネットワークの制限などで取得できなかったもの。それを使う機能は「未確認」と報告する（例：`libheif` ならHEICの表示）
 
 HTMLの検査も行う（`node_modules` がなければ先に `npm ci`）。
