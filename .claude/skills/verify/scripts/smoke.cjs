@@ -40,6 +40,31 @@ function assert(cond, message) { if (!cond) throw new Error(message); }
     const items = page.locator('#gallery [tabindex="0"]');
     const lightbox = page.locator('#lightbox');
 
+    // サムネイルの結果を1件ずつ調べる。読み込みに失敗してもimgは枠に残るため、imgの有無ではなく失敗の文言で判定する。
+    // 画面外の画像は遅延読み込みされるので、1件ずつ画面内に入れてから待つ
+    const thumbResults = async totalMs => {
+      const deadline = Date.now() + totalMs;
+      const results = [];
+      for (const item of await items.all()) {
+        await item.scrollIntoViewIfNeeded();
+        const read = () => item.evaluate(el => {
+          const name = el.querySelector('.thumb-info-name')?.textContent || el.innerText.trim();
+          const error = el.querySelector('.thumb-loading-text:not(.is-progress)');
+          if (error) return { name, state: error.textContent };
+          const img = el.querySelector('img');
+          const done = !el.querySelector('.thumb-loading') && (img ? img.complete && img.naturalWidth > 0 : !!el.querySelector('canvas, video'));
+          return { name, state: done ? 'ok' : '読み込みが終わらない' };
+        });
+        let result = await read();
+        while (result.state === '読み込みが終わらない' && Date.now() < deadline) {
+          await page.waitForTimeout(100);
+          result = await read();
+        }
+        results.push(result);
+      }
+      return results;
+    };
+
     await page.goto(pathToFileURL(path.join(repo, 'heic-etc-viewer.html')).href);
 
     // 確認用の画像はブラウザのcanvasで作る（外部のツールやファイルに頼らないため）
@@ -62,11 +87,13 @@ function assert(cond, message) { if (!cond) throw new Error(message); }
       return `${en.length}件`;
     }));
 
-    await check('フォルダを開くとギャラリーに並び、壊れた画像があっても止まらない', async () => {
+    await check('フォルダを開くと正常な画像は表示され、壊れた画像だけが失敗の表示になる', async () => {
       await page.setInputFiles('#fileInput', work);
       await items.nth(3).waitFor();
       assert(await items.count() === 4, `4件のはずが${await items.count()}件`);
-      await page.waitForFunction(() => document.querySelectorAll('#gallery img').length >= 3);
+      const bad = (await thumbResults(10000)).filter(r => r.state !== 'ok');
+      assert(bad.length === 1 && bad[0].name === 'broken.png' && bad[0].state !== '読み込みが終わらない',
+        `broken.pngだけが失敗の表示になるはずが: ${bad.map(r => `${r.name}（${r.state}）`).join(' / ') || '失敗なし'}`);
     });
     await shot('01-gallery');
 
@@ -133,11 +160,11 @@ function assert(cond, message) { if (!cond) throw new Error(message); }
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.setInputFiles('#fileInput', extraDir);
         await items.first().waitFor();
-        await page.waitForFunction(() => !document.querySelector('#gallery .thumb-spinner'), null, { timeout: 45000 }).catch(() => {});
+        const results = await thumbResults(45000);
         await shot('05-extra');
-        const bad = await items.evaluateAll(els => els.filter(el => !el.querySelector('img, canvas, video')).map(el => el.innerText.trim()));
-        assert(!bad.length, `サムネイルが出ない: ${bad.join(' / ')}`);
-        return `${await items.count()}件`;
+        const bad = results.filter(r => r.state !== 'ok');
+        assert(!bad.length, `サムネイルが出ない: ${bad.map(r => `${r.name}（${r.state}）`).join(' / ')}`);
+        return `${results.length}件`;
       });
     }
 
