@@ -3,6 +3,11 @@
 - `heic-etc-viewer.html` — viewer本体（単一HTMLアプリ）
 - `chrome-extension/` — 連携Chrome拡張「HeV Sender」。viewer本体とは**別バージョン**で管理する
 
+## UIの変更
+
+- UI（viewer本体・Chrome拡張とも）を変えるときは、先に `docs/ACCESSIBILITY.md` の「貢献者への期待」を読み、それに従うこと
+- `heic-etc-viewer.html` の動作を変えたら、コミットする前に `verify` スキルで確認すること（`main` にpushすると、そのまま公開されるため）
+
 ## バージョン管理
 
 - 更新のたびに semver に従ってバージョンを上げること
