@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [3.38.3] - 2026-12-27
+
+### Fixed
+
+- When moving to the next or previous image in the lightbox, a broken image icon and a file name flashed in the middle of the screen before the image appeared
+
 ## [3.38.2] - 2026-12-26
 
 ### Changed
@@ -936,6 +942,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 # 更新履歴
+
+## [3.38.3] - 2026-12-27
+
+### 修正
+
+- ライトボックスで前後の画像へ移った時、画像が出る前に、壊れた画像のアイコンとファイル名が画面の中央に一瞬出ていた
 
 ## [3.38.2] - 2026-12-26
 

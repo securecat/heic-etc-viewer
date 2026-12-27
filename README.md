@@ -89,11 +89,11 @@ Then open `http://localhost:3000/heic-etc-viewer.html` in Chrome.
 
 ## Changelog
 
-### [3.38.2] - 2026-12-26
+### [3.38.3] - 2026-12-27
 
-#### Changed
+#### Fixed
 
-- In "Convert to..." in the lightbox, the Download button now reads "Download zoomed area" while an image or video is zoomed in and the chosen format saves only the zoomed area. The note "Saves only the zoomed area" next to the button is no longer shown
+- When moving to the next or previous image in the lightbox, a broken image icon and a file name flashed in the middle of the screen before the image appeared
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
@@ -190,11 +190,11 @@ python -m http.server 8080
 
 ## 更新履歴
 
-### [3.38.2] - 2026-12-26
+### [3.38.3] - 2026-12-27
 
-#### 変更
+#### 修正
 
-- ライトボックスの「変換...」で、画像や動画をズームしていて、選んだ形式がズームしている範囲だけを保存するものの時、ダウンロードボタンの表記を「ズーム範囲をダウンロード」にした。ボタンの横の「ズームしている範囲だけを保存」という案内は出さなくなった
+- ライトボックスで前後の画像へ移った時、画像が出る前に、壊れた画像のアイコンとファイル名が画面の中央に一瞬出ていた
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
