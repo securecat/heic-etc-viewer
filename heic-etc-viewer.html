@@ -678,6 +678,8 @@ input[type="range"]::-webkit-slider-thumb {
 /* JSがfit・原寸の明示サイズをinlineで指定するため、フルスクリーン時は!importantで取り消す */
 #lbImg:fullscreen { width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; margin: 0 !important; object-fit: contain; background: #000; border-radius: 0; }
 #lbImg::backdrop { background: #000; }
+/* 次の画像を読み込んでいる間は隠す。中身のないimgは、壊れた画像のアイコンと代替テキストが出てしまうため */
+#lbImg.is-loading { visibility: hidden; }
 /* ── 画像Diffモード（左右比較スライダー）── */
 .lb-diff-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 50px 56px; }
 .lb-diff-box { position: relative; width: 100%; height: 100%; cursor: ew-resize; }
@@ -6358,7 +6360,11 @@ async function updateLightbox() {
   const lbImg     = document.getElementById('lbImg');
 
   // 前のメディアをクリア（回転状態も含めて、次のファイルは常に正体から始める）
-  lbImg.src = ''; lbVideo.pause(); lbVideo.src = '';
+  // 読み込みが終わる（または失敗する）まで隠す。前の画像のハンドラは外し、src は空文字ではなく属性ごと消す
+  // （空文字は error を起こすので、前の画像の onerror で隠す指定が外れてしまう）
+  lbImg.classList.add('is-loading');
+  lbImg.onload = lbImg.onerror = null;
+  lbImg.removeAttribute('src'); lbVideo.pause(); lbVideo.src = '';
   resetZoom();
   resetDiffMode();
   resetMediaRotation();
@@ -6486,15 +6492,18 @@ async function updateLightbox() {
       } else {
         const { url } = await makeURL(file);
         imgWrap.style.display = 'flex';
-        lbImg.src = url; lbImg.alt = name;
         // 実寸確定後にfit/原寸のサイズを取り直す。原寸表示を維持したまま移動してきた場合は中央から見せる
-        lbImg.onload = () => { const d = document.getElementById('lbDim'); if(d) d.textContent = lbImg.naturalWidth ? `${lbImg.naturalWidth} × ${lbImg.naturalHeight}` : ''; applyMediaLayout(); if (lbActualSize) centerLbScroll(); };
+        lbImg.onload = () => { lbImg.classList.remove('is-loading'); const d = document.getElementById('lbDim'); if(d) d.textContent = lbImg.naturalWidth ? `${lbImg.naturalWidth} × ${lbImg.naturalHeight}` : ''; applyMediaLayout(); if (lbActualSize) centerLbScroll(); };
+        // 読み込めなかった時は、壊れた画像の表示をそのまま見せる
+        lbImg.onerror = () => { lbImg.classList.remove('is-loading'); };
+        lbImg.src = url; lbImg.alt = name;
       }
     }
   } catch(e) {
     imgWrap.style.display   = 'flex';
     videoWrap.style.display = 'none';
     lbImg.alt = t('lb.failed');
+    lbImg.classList.remove('is-loading');
   }
   setupZoomForCurrentMedia();
   if (ssActive) scheduleNext();
